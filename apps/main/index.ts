@@ -1,7 +1,4 @@
-// Copyright (c) 2026 Tarunya K. All Rights Reserved.
-// Proprietary and confidential. Unauthorized use, copying, modification,
-// or distribution of this file, via any medium, is strictly prohibited.
-// See LICENSE in the root of this repository.
+// SPDX-License-Identifier: MIT
 
 import { createRequire } from 'module';
 import path from 'path';
@@ -24,6 +21,7 @@ import { ReminderPolicyRepository } from '@database/repository/reminder-policy-r
 import { OperationLogRepository } from '@database/repository/operation-log-repository';
 import { BeaconProtocolRouter } from './automation/BeaconProtocolRouter';
 import { createDailyServices } from './daily/DailyServices';
+import { SettingsRuntimeController } from './settings/SettingsRuntimeController';
 import fs from 'fs';
 
 // Electron exposes a CommonJS bridge. Loading it through createRequire avoids
@@ -32,6 +30,19 @@ const electron = createRequire(import.meta.url)('electron') as typeof import('el
 const { app, session, powerMonitor, nativeImage, systemPreferences } = electron;
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+// Load local environment files (.env / .env.local) if present
+try {
+  if (typeof process.loadEnvFile === 'function') {
+    const rootDir = process.cwd();
+    const envPath = path.resolve(rootDir, '.env');
+    if (fs.existsSync(envPath)) process.loadEnvFile(envPath);
+    const envLocalPath = path.resolve(rootDir, '.env.local');
+    if (fs.existsSync(envLocalPath)) process.loadEnvFile(envLocalPath);
+  }
+} catch {
+  // Ignore missing or malformed environment files
+}
 
 const isDev = process.env.NODE_ENV !== 'production' && !app.isPackaged;
 const RENDERER_URL = process.env.VITE_DEV_SERVER_URL;
@@ -76,6 +87,8 @@ class BeaconApp {
 
   private trayController: TrayController;
   private shortcutManager: ShortcutManager;
+  private settingsRuntime: SettingsRuntimeController;
+  private wasOpenedAtLogin = false;
 
   constructor() {
     this.trayController = new TrayController(
@@ -91,6 +104,18 @@ class BeaconApp {
       PRELOAD_PATH,
       RENDERER_URL
     );
+    this.wasOpenedAtLogin = process.platform === 'darwin' && app.getLoginItemSettings().wasOpenedAtLogin;
+    this.settingsRuntime = new SettingsRuntimeController(
+      this.settingsRepository,
+      this.islandWindow,
+      this.shortcutManager,
+      process.platform === 'darwin'
+        ? {
+            getLoginItemSettings: () => app.getLoginItemSettings(),
+            setLoginItemSettings: (settings) => app.setLoginItemSettings(settings),
+          }
+        : null,
+    );
   }
 
   async start(): Promise<void> {
@@ -99,6 +124,7 @@ class BeaconApp {
     registerIpcHandlers(
       this.goalService,
       this.settingsRepository,
+      this.settingsRuntime,
       this.mainWindow,
       this.paletteWindow,
       this.islandWindow,
@@ -111,21 +137,24 @@ class BeaconApp {
     // Register Calendar + App System IPC handlers
     registerCalendarHandlers(this.settingsRepository, this.credentialRepository);
 
+    const settings = this.settingsRuntime.initialize();
+
     // Initialize Tray
     this.trayController.initialize();
 
     // Register global shortcuts (⌘⇧B)
-    const settings = this.settingsRepository.getSettings();
     this.shortcutManager.register(settings.globalShortcut);
 
     // Initialize Dynamic Island overlay
     this.islandWindow.createOrShow(PRELOAD_PATH, RENDERER_URL);
 
-    // Open Main Window
-    this.mainWindow.createOrShow(PRELOAD_PATH, RENDERER_URL);
+    // Login launches should be available immediately, without stealing focus.
+    if (this.wasOpenedAtLogin) app.dock?.hide();
+    else this.mainWindow.createOrShow(PRELOAD_PATH, RENDERER_URL);
   }
 
   showMainWindow(surface?: MainSurface): void {
+    app.dock?.show();
     this.mainWindow.createOrShow(PRELOAD_PATH, RENDERER_URL);
     if (surface) this.mainWindow.navigate(surface);
   }

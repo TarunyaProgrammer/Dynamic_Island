@@ -12,9 +12,8 @@ export class ShortcutManager {
   ) {}
 
   register(shortcut = 'CommandOrControl+Shift+B'): boolean {
-    if (this.currentShortcut) {
-      globalShortcut.unregister(this.currentShortcut);
-    }
+    const previousShortcut = this.currentShortcut;
+    if (previousShortcut) globalShortcut.unregister(previousShortcut);
 
     try {
       const success = globalShortcut.register(shortcut, () => {
@@ -23,9 +22,16 @@ export class ShortcutManager {
 
       if (success) {
         this.currentShortcut = shortcut;
+      } else if (previousShortcut) {
+        globalShortcut.register(previousShortcut, () => this.paletteController.toggle(this.preloadPath, this.rendererUrl));
       }
       return success;
     } catch (err) {
+      if (previousShortcut) {
+        globalShortcut.register(previousShortcut, () => {
+          this.paletteController.toggle(this.preloadPath, this.rendererUrl);
+        });
+      }
       console.error(`Failed to register global shortcut ${shortcut}:`, err);
       return false;
     }

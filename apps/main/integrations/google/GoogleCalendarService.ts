@@ -14,15 +14,16 @@ import { GoogleOAuthServer } from './GoogleOAuthServer';
 const electron = createRequire(import.meta.url)('electron') as typeof import('electron');
 const { shell, safeStorage } = electron;
 
-// ─── Replace with your own Google Cloud OAuth 2.0 Client ID ─────────────────
-// This is a public identifier — not a secret. The client_secret is NOT used
-// (PKCE flow). Register at console.cloud.google.com → APIs & Services → Credentials.
-const GOOGLE_CLIENT_ID = process.env.GOOGLE_CALENDAR_CLIENT_ID ?? 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com';
+// ─── Google Cloud OAuth 2.0 Client Credentials ─────────────────────────────
+// Supports PKCE flow. Users can configure credentials via in-app Settings or
+// via GOOGLE_CALENDAR_CLIENT_ID and GOOGLE_CALENDAR_CLIENT_SECRET environment variables.
 const GOOGLE_SCOPES = ['https://www.googleapis.com/auth/calendar.readonly'];
 
 const CRED_ACCESS_TOKEN = 'google_calendar_access_token';
 const CRED_REFRESH_TOKEN = 'google_calendar_refresh_token';
 const CRED_TOKEN_EXPIRY = 'google_calendar_token_expiry';
+const CRED_CLIENT_ID = 'google_calendar_client_id';
+const CRED_CLIENT_SECRET = 'google_calendar_client_secret';
 
 export class GoogleCalendarService {
   private oauthServer: GoogleOAuthServer | null = null;
@@ -42,10 +43,68 @@ export class GoogleCalendarService {
     return this.status;
   }
 
+  getClientId(): string {
+    const fromEnv = process.env.GOOGLE_CALENDAR_CLIENT_ID?.trim();
+    if (fromEnv && fromEnv !== 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com') {
+      return fromEnv;
+    }
+    const stored = this.getStoredCredential(CRED_CLIENT_ID);
+    if (stored && stored !== 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com') {
+      return stored.trim();
+    }
+    return '';
+  }
+
+  getClientSecret(): string {
+    const fromEnv = process.env.GOOGLE_CALENDAR_CLIENT_SECRET?.trim();
+    if (fromEnv) return fromEnv;
+    const stored = this.getStoredCredential(CRED_CLIENT_SECRET);
+    return stored?.trim() ?? '';
+  }
+
+  getConfig(): { configured: boolean; clientId: string; hasSecret: boolean; isEnv: boolean } {
+    const clientId = this.getClientId();
+    const hasSecret = Boolean(this.getClientSecret());
+    const isEnv = Boolean(
+      process.env.GOOGLE_CALENDAR_CLIENT_ID?.trim() &&
+      process.env.GOOGLE_CALENDAR_CLIENT_ID.trim() !== 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com'
+    );
+    return {
+      configured: Boolean(clientId),
+      clientId,
+      hasSecret,
+      isEnv,
+    };
+  }
+
+  setConfig(clientId: string, clientSecret?: string): void {
+    const cleanId = clientId.trim();
+    if (cleanId) {
+      this.storeCredential(CRED_CLIENT_ID, cleanId);
+    } else {
+      this.credentials.remove(CRED_CLIENT_ID);
+    }
+
+    if (clientSecret !== undefined) {
+      const cleanSecret = clientSecret.trim();
+      if (cleanSecret) {
+        this.storeCredential(CRED_CLIENT_SECRET, cleanSecret);
+      } else {
+        this.credentials.remove(CRED_CLIENT_SECRET);
+      }
+    }
+  }
+
   // ─── OAuth Flow ───────────────────────────────────────────────────────────
 
   async startAuth(): Promise<void> {
     if (this.status === 'connecting') return;
+
+    const clientId = this.getClientId();
+    if (!clientId) {
+      this.setStatus('error');
+      throw new Error('Google Calendar Client ID is not configured. Please enter your Google OAuth Client ID in Settings.');
+    }
 
     this.setStatus('connecting');
 
@@ -59,7 +118,7 @@ export class GoogleCalendarService {
     const redirectUri = await this.oauthServer.start();
 
     const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
-    authUrl.searchParams.set('client_id', GOOGLE_CLIENT_ID);
+    authUrl.searchParams.set('client_id', clientId);
     authUrl.searchParams.set('redirect_uri', redirectUri);
     authUrl.searchParams.set('response_type', 'code');
     authUrl.searchParams.set('scope', GOOGLE_SCOPES.join(' '));
@@ -89,16 +148,24 @@ export class GoogleCalendarService {
   }
 
   private async exchangeCode(code: string, redirectUri: string, codeVerifier: string): Promise<void> {
+    const clientId = this.getClientId();
+    const clientSecret = this.getClientSecret();
+
+    const bodyParams: Record<string, string> = {
+      code,
+      client_id: clientId,
+      redirect_uri: redirectUri,
+      grant_type: 'authorization_code',
+      code_verifier: codeVerifier,
+    };
+    if (clientSecret) {
+      bodyParams.client_secret = clientSecret;
+    }
+
     const res = await fetch('https://oauth2.googleapis.com/token', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        code,
-        client_id: GOOGLE_CLIENT_ID,
-        redirect_uri: redirectUri,
-        grant_type: 'authorization_code',
-        code_verifier: codeVerifier,
-      }).toString(),
+      body: new URLSearchParams(bodyParams).toString(),
     });
 
     if (!res.ok) {
@@ -113,6 +180,26 @@ export class GoogleCalendarService {
     };
 
     this.storeTokens(data.access_token, data.refresh_token, data.expires_in);
+  }
+
+  private storeCredential(key: string, value: string): void {
+    if (safeStorage.isEncryptionAvailable()) {
+      this.credentials.setEncrypted(key, safeStorage.encryptString(value).toString('base64'));
+    } else {
+      this.credentials.setEncrypted(key, Buffer.from(value).toString('base64'));
+    }
+  }
+
+  private getStoredCredential(key: string): string | null {
+    const raw = this.credentials.getEncrypted(key);
+    if (!raw) return null;
+    try {
+      return safeStorage.isEncryptionAvailable()
+        ? safeStorage.decryptString(Buffer.from(raw, 'base64'))
+        : Buffer.from(raw, 'base64').toString('utf8');
+    } catch {
+      return null;
+    }
   }
 
   private storeTokens(accessToken: string, refreshToken: string | undefined, expiresIn: number): void {
@@ -169,14 +256,22 @@ export class GoogleCalendarService {
     const refreshToken = this.getRefreshToken();
     if (!refreshToken) return false;
 
+    const clientId = this.getClientId();
+    const clientSecret = this.getClientSecret();
+
+    const bodyParams: Record<string, string> = {
+      client_id: clientId,
+      grant_type: 'refresh_token',
+      refresh_token: refreshToken,
+    };
+    if (clientSecret) {
+      bodyParams.client_secret = clientSecret;
+    }
+
     const res = await fetch('https://oauth2.googleapis.com/token', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        client_id: GOOGLE_CLIENT_ID,
-        grant_type: 'refresh_token',
-        refresh_token: refreshToken,
-      }).toString(),
+      body: new URLSearchParams(bodyParams).toString(),
     });
 
     if (!res.ok) return false;
@@ -250,6 +345,8 @@ export class GoogleCalendarService {
             source: 'google',
             isAllDay: !item.start?.dateTime,
             location: item.location as string | undefined,
+            notes: item.description as string | undefined,
+            url: (item.hangoutLink ?? item.htmlLink) as string | undefined,
             color: item.colorId ? undefined : '#4285F4',
           });
         }

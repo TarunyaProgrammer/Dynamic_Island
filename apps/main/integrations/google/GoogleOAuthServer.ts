@@ -68,7 +68,7 @@ export class GoogleOAuthServer {
 
           if (error) {
             res.writeHead(200, { 'Content-Type': 'text/html' }).end(
-              '<html><body style="font-family:system-ui;text-align:center;padding:60px"><h2>❌ Authorization denied</h2><p>You can close this tab and return to Beacon.</p></body></html>',
+              '<!DOCTYPE html><html><body style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;text-align:center;padding:60px;background:#0d0f16;color:#fff"><div style="margin-bottom:16px"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg></div><h2 style="margin:0 0 8px 0;font-size:20px;font-weight:600">Authorization Denied</h2><p style="color:#9ca3af;font-size:14px;margin:0">You can close this tab and return to Beacon.</p></body></html>',
             );
             clearTimeout(timeout);
             this.stop();
@@ -82,7 +82,7 @@ export class GoogleOAuthServer {
           }
 
           res.writeHead(200, { 'Content-Type': 'text/html' }).end(
-            '<html><body style="font-family:system-ui;text-align:center;padding:60px;background:#0d0f16;color:#fff"><h2 style="color:#D97706">✅ Beacon connected!</h2><p style="color:#9ca3af">Google Calendar is now syncing. You can close this tab and return to Beacon.</p></body></html>',
+            '<!DOCTYPE html><html><body style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;text-align:center;padding:60px;background:#0d0f16;color:#fff"><div style="margin-bottom:16px"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></div><h2 style="color:#fff;margin:0 0 8px 0;font-size:20px;font-weight:600">Beacon Connected</h2><p style="color:#9ca3af;font-size:14px;margin:0">Google Calendar is now syncing. You can close this tab and return to Beacon.</p></body></html>',
           );
 
           clearTimeout(timeout);

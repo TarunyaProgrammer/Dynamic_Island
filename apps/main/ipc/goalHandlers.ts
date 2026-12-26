@@ -24,10 +24,12 @@ import { AppleCalendarService } from '../integrations/apple/AppleCalendarService
 import path from 'path';
 import { registerAIHandlers } from './aiHandlers';
 import type { DailyServices } from '../daily/DailyServices';
+import { SettingsRuntimeController } from '../settings/SettingsRuntimeController';
 
 export function registerIpcHandlers(
   goalService: GoalService,
   settingsRepo: SettingsRepository,
+  settingsRuntime: SettingsRuntimeController,
   mainWindow: MainWindowController,
   paletteWindow: PaletteWindowController,
   islandWindow: IslandWindowController,
@@ -197,7 +199,15 @@ export function registerIpcHandlers(
     broadcastGoalsChanged();
     broadcastTodayChanged();
     broadcastRemindersChanged();
-    broadcastSettingsChanged(settingsRepo.getSettings());
+    broadcastSettingsChanged(settingsRuntime.getSettings());
+  });
+  ipcMain.handle(IPC_CHANNELS.DATA_RESET_ALL, () => {
+    const result = dataTrust.resetAllData();
+    broadcastGoalsChanged();
+    broadcastTodayChanged();
+    broadcastRemindersChanged();
+    broadcastSettingsChanged(settingsRuntime.getSettings());
+    return result;
   });
   ipcMain.handle(IPC_CHANNELS.APPLE_CALENDAR_TODAY, () => {
     const start = new Date(); start.setHours(0, 0, 0, 0);
@@ -298,11 +308,11 @@ export function registerIpcHandlers(
 
   // Settings
   ipcMain.handle(IPC_CHANNELS.SETTINGS_GET, () => {
-    return settingsRepo.getSettings();
+    return settingsRuntime.getSettings();
   });
 
   ipcMain.handle(IPC_CHANNELS.SETTINGS_UPDATE, (_, partial: Partial<AppSettings>) => {
-    const updated = settingsRepo.updateSettings(partial);
+    const updated = settingsRuntime.update(partial);
     broadcastSettingsChanged(updated);
     return updated;
   });

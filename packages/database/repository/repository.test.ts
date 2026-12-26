@@ -67,6 +67,9 @@ describe('SQLite Repositories', () => {
 
   it('persists and updates application settings', () => {
     const initial = settingsRepo.getSettings();
+    expect(initial.launchAtLogin).toBe(true);
+    expect(initial.soundMode).toBe('silent');
+    expect(settingsRepo.hasStoredSetting('launchAtLogin')).toBe(false);
     expect(initial.islandPosition).toBe('notch');
     expect(initial.autoCollapseDelay).toBe(3.0);
 
@@ -85,6 +88,12 @@ describe('SQLite Repositories', () => {
     expect(reloaded.islandPosition).toBe('floating');
     expect(reloaded.autoCollapseDelay).toBe(5.0);
     expect(reloaded.theme).toBe('dark');
+  });
+
+  it('distinguishes a stored launch-at-login choice from its default', () => {
+    settingsRepo.updateSettings({ launchAtLogin: false });
+    expect(settingsRepo.hasStoredSetting('launchAtLogin')).toBe(true);
+    expect(settingsRepo.getSettings().launchAtLogin).toBe(false);
   });
 
   it('persists actions and cascades them when their goal is deleted', () => {

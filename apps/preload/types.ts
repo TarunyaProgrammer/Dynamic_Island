@@ -1,5 +1,5 @@
 // apps/preload/types.ts - Typed Preload Bridge Interface
-import { AppSettings, BeaconStats, CalendarContextEvent, CalendarEvent, CompanionEvent, ExternalReminder, Goal, GoalAction, GoalDraft, GoalStatus, GoalUpdateDraft, GoogleCalendarInfo, GoogleOAuthStatus, Milestone, ProgressEvent, ReminderPolicy, SkipReason, TodayPlan, TodayPlanBucket, WeeklyReview } from '@shared/types';
+import { AppSettings, BeaconStats, CalendarContextEvent, CalendarEvent, CompanionEvent, ExternalReminder, Goal, GoalAction, GoalDraft, GoalStatus, GoalUpdateDraft, GoogleOAuthStatus, Milestone, ProgressEvent, ReminderPolicy, SkipReason, TodayPlan, TodayPlanBucket, WeeklyReview, UnifiedCalendarInfo } from '@shared/types';
 
 export interface BeaconApi {
   // Goal CRUD & Progress
@@ -46,6 +46,7 @@ export interface BeaconApi {
     exportCsv: (kind: 'goals' | 'progress') => Promise<string | null>;
     previewImport: () => Promise<{ filePath: string; version: number; exportedAt: string; counts: Record<string, number> } | null>;
     importJson: (filePath: string) => Promise<void>;
+    resetAllData: () => Promise<{ backupPath: string }>;
   };
   apple: {
     calendarToday: () => Promise<CalendarContextEvent[]>;
@@ -124,18 +125,23 @@ export interface BeaconApi {
   // Unified Calendar (Apple + Google)
   calendar: {
     getEvents: (startIso: string, endIso: string) => Promise<CalendarEvent[]>;
-    getCalendars: () => Promise<GoogleCalendarInfo[]>;
+    getCalendars: () => Promise<UnifiedCalendarInfo[]>;
+    createEvent: (params: { calendar?: string; title: string; start: string; end: string; isAllDay?: boolean; location?: string; notes?: string }) => Promise<{ id: string; title?: string }>;
+    deleteEvent: (id: string) => Promise<{ success: boolean }>;
+    openSystemCalendar: () => Promise<void>;
     googleAuth: {
       start: () => Promise<{ success: boolean }>;
       status: () => Promise<{ status: GoogleOAuthStatus; connected: boolean }>;
       disconnect: () => Promise<{ success: boolean }>;
+      getConfig: () => Promise<{ configured: boolean; clientId: string; hasSecret: boolean; isEnv: boolean }>;
+      setConfig: (config: { clientId: string; clientSecret?: string }) => Promise<{ configured: boolean; clientId: string; hasSecret: boolean; isEnv: boolean }>;
     };
   };
 
   // App system
   app: {
     setOpenAtLogin: (enabled: boolean) => Promise<{ success: boolean; openAtLogin: boolean }>;
-    checkForUpdate: () => Promise<{ updateAvailable: boolean; currentVersion: string }>;
+    checkForUpdate: () => Promise<{ configured: boolean; message: string }>;
     getVersion: () => string;
   };
 

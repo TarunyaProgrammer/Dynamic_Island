@@ -3,13 +3,13 @@ import Database from 'better-sqlite3';
 import { AppSettings } from '@shared/types';
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  launchAtLogin: false,
+  launchAtLogin: true,
   islandPosition: 'notch',
   autoCollapseDelay: 3.0,
   showInAllSpaces: true,
   globalShortcut: 'CommandOrControl+Shift+B',
   theme: 'dark',
-  soundMode: 'subtle',
+  soundMode: 'silent',
   onboardingCompleted: false,
   googleCalendarConnected: false,
   googleCalendarSyncedCalendars: [],
@@ -34,6 +34,10 @@ export class SettingsRepository {
     }
 
     return settings as AppSettings;
+  }
+
+  hasStoredSetting(key: keyof AppSettings): boolean {
+    return Boolean(this.db.prepare('SELECT 1 FROM settings WHERE key = ?').get(key));
   }
 
   updateSettings(partial: Partial<AppSettings>): AppSettings {

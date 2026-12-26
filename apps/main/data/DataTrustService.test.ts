@@ -29,4 +29,19 @@ describe('DataTrustService', () => {
     const csvPath = path.join(root, 'goals.csv'); service.writeCsv(csvPath, 'goals');
     expect(fs.readFileSync(csvPath, 'utf8')).toContain('"Read"');
   });
+
+  it('creates a safety backup before clearing Beacon data and credentials', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'beacon-trust-')); roots.push(root);
+    const db = DatabaseConnection.getDatabase(path.join(root, 'beacon.sqlite'));
+    db.prepare("INSERT INTO goals (id, name, type, current_value, target_value, default_increment, start_date, status, paradigm, area, priority, period, created_at, updated_at) VALUES ('reset-goal', 'Reset', 'numeric', 0, 1, 1, '2026-01-01', 'active', 'habit', 'Personal', 'normal', 'weekly', '2026-01-01', '2026-01-01')").run();
+    db.prepare("INSERT INTO credentials (key, encrypted_data, updated_at) VALUES ('reset-secret', 'secret', 'now')").run();
+    const service = new DataTrustService(db, path.join(root, 'backups'));
+
+    const result = service.resetAllData();
+
+    expect(fs.existsSync(result.backupPath)).toBe(true);
+    expect(db.prepare('SELECT count(*) AS count FROM goals').get()).toEqual({ count: 0 });
+    expect(db.prepare('SELECT count(*) AS count FROM credentials').get()).toEqual({ count: 0 });
+    expect(db.prepare('SELECT count(*) AS count FROM settings').get()).toEqual({ count: 0 });
+  });
 });

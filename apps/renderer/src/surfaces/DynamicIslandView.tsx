@@ -5,6 +5,8 @@ import { useActivities } from '../hooks/useActivities';
 import { useCompanion } from '../hooks/useCompanion';
 import { useCalendar } from '../hooks/useCalendar';
 import { useToday } from '../hooks/useToday';
+import { useSettings } from '../hooks/useSettings';
+import { resolveCollapseDelayMs, shouldShowCalendarContent } from './island-settings';
 import { GoalProgressRing } from '../components/GoalProgressRing';
 import { BeaconCompanion } from '../components/BeaconCompanion';
 import { ConfettiCanvas } from '../components/ConfettiCanvas';
@@ -30,6 +32,7 @@ export const DynamicIslandView: React.FC = () => {
   const { state: companionState, message: companionMessage, celebrate } = useCompanion('island');
   const calendar = useCalendar();
   const today = useToday();
+  const { settings } = useSettings();
 
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeTab, setActiveTab] = useState<'goal' | 'focus' | 'calendar'>('goal');
@@ -59,6 +62,9 @@ export const DynamicIslandView: React.FC = () => {
       : 0;
 
   const percent = stats ? Math.round(stats.overallProgressFraction * 100) : 0;
+  const nextCalendarEvent = shouldShowCalendarContent(settings?.calendarShowInIsland ?? true, calendar.nextEvent)
+    ? calendar.nextEvent
+    : null;
 
   // Auto-select first goal if not set
   useEffect(() => {
@@ -77,6 +83,10 @@ export const DynamicIslandView: React.FC = () => {
     }
   }, [goals, selectedFocusGoalId]);
 
+  useEffect(() => {
+    if (settings?.calendarShowInIsland === false && activeTab === 'calendar') setActiveTab('goal');
+  }, [activeTab, settings?.calendarShowInIsland]);
+
   // Format Focus Timer
   const focusMins = Math.floor(focusState.remainingSeconds / 60);
   const focusSecs = (focusState.remainingSeconds % 60).toString().padStart(2, '0');
@@ -89,13 +99,13 @@ export const DynamicIslandView: React.FC = () => {
   const handlePrimaryProgress = useCallback(async (delta: number) => {
     if (!primaryGoal) return;
     await incrementProgress(primaryGoal.id, delta);
-    celebrate(delta > 0 ? '✦ Progress logged' : 'Progress adjusted');
+    celebrate(delta > 0 ? 'Progress logged' : 'Progress adjusted');
   }, [celebrate, incrementProgress, primaryGoal]);
 
   const handleCompletePrimaryGoal = useCallback(async () => {
     if (!primaryGoal) return;
     const completedGoal = await completeGoal(primaryGoal.id);
-    celebrate(`${completedGoal.name} complete! ✦`);
+    celebrate(`${completedGoal.name} complete!`);
   }, [celebrate, completeGoal, primaryGoal]);
 
   // Keyboard navigation & quick shortcuts
@@ -151,7 +161,7 @@ export const DynamicIslandView: React.FC = () => {
   const handleMouseLeave = () => {
     collapseTimer.current = setTimeout(() => {
       requestExpanded(false);
-    }, 650);
+    }, resolveCollapseDelayMs(settings?.autoCollapseDelay ?? 3));
   };
 
   // Helper to format event time
@@ -238,19 +248,19 @@ export const DynamicIslandView: React.FC = () => {
             >
               <BeaconCompanion state={companionState} size="tiny" label={companionMessage} />
               <span style={{ fontSize: '11px', fontWeight: 600, color: '#ffffff', letterSpacing: '-0.01em' }}>
-                {focusState.isActive ? 'Focus' : calendar.nextEvent && calendar.minutesUntilNext !== null && calendar.minutesUntilNext <= 15 ? 'Meeting' : 'Beacon'}
+                {focusState.isActive ? 'Focus' : nextCalendarEvent && calendar.minutesUntilNext !== null && calendar.minutesUntilNext <= 15 ? 'Meeting' : 'Beacon'}
               </span>
               <span
                 style={{
                   width: '4px',
                   height: '4px',
                   borderRadius: '50%',
-                  backgroundColor: focusState.isActive ? '#ff7a00' : calendar.nextEvent && calendar.minutesUntilNext !== null && calendar.minutesUntilNext <= 15 ? '#f87171' : '#ffffff',
+                  backgroundColor: focusState.isActive ? '#ff7a00' : nextCalendarEvent && calendar.minutesUntilNext !== null && calendar.minutesUntilNext <= 15 ? '#f87171' : '#ffffff',
                   boxShadow: focusState.isActive ? '0 0 6px rgba(255, 122, 0, 0.8)' : 'none',
                 }}
               />
               <span style={{ fontSize: '10px', fontWeight: 600, color: 'rgba(255, 255, 255, 0.7)', fontVariantNumeric: 'tabular-nums' }}>
-                {focusState.isActive ? focusTimeStr : calendar.nextEvent && calendar.minutesUntilNext !== null && calendar.minutesUntilNext <= 15 ? `In ${calendar.minutesUntilNext}m` : `${percent}%`}
+                {focusState.isActive ? focusTimeStr : nextCalendarEvent && calendar.minutesUntilNext !== null && calendar.minutesUntilNext <= 15 ? (calendar.minutesUntilNext <= 0 ? 'Now' : `In ${calendar.minutesUntilNext}m`) : `${percent}%`}
               </span>
             </button>
           ) : (
@@ -271,7 +281,7 @@ export const DynamicIslandView: React.FC = () => {
                   <span>Beacon</span>
                 </button>
 
-                <button
+                {settings?.calendarShowInIsland !== false && <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -283,7 +293,7 @@ export const DynamicIslandView: React.FC = () => {
                 >
                   <Timer size={11} />
                   <span>{focusState.isActive ? focusTimeStr : 'Focus'}</span>
-                </button>
+                </button>}
 
                 <button
                   type="button"
@@ -297,15 +307,15 @@ export const DynamicIslandView: React.FC = () => {
                 >
                   <Calendar size={11} />
                   <span>
-                    {calendar.nextEvent && calendar.minutesUntilNext !== null && calendar.minutesUntilNext <= 60
-                      ? `In ${calendar.minutesUntilNext}m`
+                    {nextCalendarEvent && calendar.minutesUntilNext !== null && calendar.minutesUntilNext <= 60
+                      ? (calendar.minutesUntilNext <= 0 ? 'Now' : `In ${calendar.minutesUntilNext}m`)
                       : 'Calendar'}
                   </span>
                 </button>
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                {calendar.nextEvent && activeTab !== 'calendar' && (
+                {nextCalendarEvent && activeTab !== 'calendar' && (
                   <button
                     type="button"
                     onClick={(e) => {
@@ -315,11 +325,11 @@ export const DynamicIslandView: React.FC = () => {
                     }}
                     className="island-tab-btn"
                     style={{ padding: '2px 8px', fontSize: '10px', gap: '5px', background: 'rgba(255, 122, 0, 0.12)', border: '1px solid rgba(255, 122, 0, 0.25)' }}
-                    title={`Next meeting: ${calendar.nextEvent.title}`}
+                    title={`Next meeting: ${nextCalendarEvent.title}`}
                   >
                     <span style={{ width: '4px', height: '4px', borderRadius: '50%', backgroundColor: '#ff7a00', boxShadow: '0 0 6px rgba(255, 122, 0, 0.8)' }} />
                     <span style={{ maxWidth: '110px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#ffaa40', fontWeight: 600 }}>
-                      {calendar.nextEvent.title}
+                      {nextCalendarEvent.title}
                     </span>
                   </button>
                 )}
@@ -358,7 +368,7 @@ export const DynamicIslandView: React.FC = () => {
                           className="island-companion-avatar"
                           onClick={(e) => {
                             e.stopPropagation();
-                            celebrate('✦ Looking good!');
+                            celebrate('Looking good');
                           }}
                           title="Click to interact with companion"
                         >
@@ -513,7 +523,7 @@ export const DynamicIslandView: React.FC = () => {
                   </div>
 
                   {/* Bottom: Upcoming Calendar Event OR Next Action OR Streak */}
-                  {calendar.nextEvent ? (
+                  {nextCalendarEvent ? (
                     <div
                       style={{
                         display: 'flex',
@@ -531,10 +541,10 @@ export const DynamicIslandView: React.FC = () => {
                             ? 'NOW'
                             : calendar.minutesUntilNext !== null
                               ? `${calendar.minutesUntilNext}m`
-                              : formatEventTime(calendar.nextEvent.start)}
+                              : formatEventTime(nextCalendarEvent.start)}
                         </span>
                         <span style={{ fontSize: '10px', fontWeight: 600, color: '#ffffff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                          {calendar.nextEvent.title}
+                          {nextCalendarEvent.title}
                         </span>
                       </div>
                     </div>
@@ -591,7 +601,7 @@ export const DynamicIslandView: React.FC = () => {
                             className="island-goal-select"
                             style={{ fontSize: '11px' }}
                           >
-                            <option value="" style={{ backgroundColor: '#12141a', color: '#ffffff' }}>⚡️ Independent Sprint</option>
+                            <option value="" style={{ backgroundColor: '#12141a', color: '#ffffff' }}>Independent Sprint</option>
                             {goals.map((g) => (
                               <option key={g.id} value={g.id} style={{ backgroundColor: '#12141a', color: '#ffffff' }}>
                                 {g.name}
@@ -723,7 +733,7 @@ export const DynamicIslandView: React.FC = () => {
 
                 {/* Right Card: Focus Companion & Context */}
                 <div className="island-card" style={{ justifyContent: 'center', alignItems: 'center', textAlign: 'center', gap: '6px' }}>
-                  <BeaconCompanion state={focusState.isActive ? 'thinking' : companionState} size="compact" label={focusState.isActive ? 'Focus active ✦' : companionMessage} />
+                  <BeaconCompanion state={focusState.isActive ? 'thinking' : companionState} size="compact" label={focusState.isActive ? 'Focus active' : companionMessage} />
                   <span style={{ fontSize: '11px', fontWeight: 600, color: '#ffffff' }}>
                     {focusState.isActive ? (focusState.isPaused ? 'Session Paused' : 'In The Zone') : 'Deep Work Timer'}
                   </span>
@@ -737,20 +747,20 @@ export const DynamicIslandView: React.FC = () => {
             {/* TAB 3: CALENDAR & EVENTS */}
             {activeTab === 'calendar' && (
               <>
-                {/* Left Card: Upcoming Events List */}
+                {/* Left Card: Today's Events List */}
                 <div className="island-card" style={{ overflowY: 'auto' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
                     <span style={{ fontSize: '10px', fontWeight: 700, color: 'rgba(255, 255, 255, 0.5)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
                       Today's Schedule
                     </span>
                     <span style={{ fontSize: '10px', color: 'rgba(255, 255, 255, 0.45)' }}>
-                      {calendar.upcomingEvents.length} upcoming
+                      {calendar.todayEvents.length > 0 ? `${calendar.todayUpcomingEvents.length} upcoming` : 'Clear'}
                     </span>
                   </div>
 
-                  {calendar.upcomingEvents.length > 0 ? (
+                  {calendar.todayUpcomingEvents.length > 0 ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                      {calendar.upcomingEvents.slice(0, 2).map((ev) => (
+                      {calendar.todayUpcomingEvents.slice(0, 3).map((ev) => (
                         <div
                           key={ev.id}
                           style={{
@@ -765,26 +775,21 @@ export const DynamicIslandView: React.FC = () => {
                           }}
                         >
                           <div style={{ display: 'flex', alignItems: 'center', gap: '5px', minWidth: 0, flex: 1 }}>
-                            <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: ev.source === 'google' ? '#3b82f6' : '#f87171', flexShrink: 0 }} />
+                            <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: ev.color ?? (ev.source === 'google' ? '#3b82f6' : '#f87171'), flexShrink: 0 }} />
                             <span style={{ fontSize: '11px', fontWeight: 600, color: '#ffffff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                               {ev.title}
                             </span>
                           </div>
-
                           <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}>
-                            <span style={{ fontSize: '10px', color: 'rgba(255, 255, 255, 0.6)', fontVariantNumeric: 'tabular-nums' }}>
-                              {formatEventTime(ev.start)}
-                            </span>
+                            {ev.isAllDay ? (
+                              <span style={{ fontSize: '9px', color: 'rgba(255,255,255,0.5)', background: 'rgba(255,255,255,0.08)', borderRadius: '4px', padding: '1px 4px' }}>All Day</span>
+                            ) : (
+                              <span style={{ fontSize: '10px', color: 'rgba(255, 255, 255, 0.6)', fontVariantNumeric: 'tabular-nums' }}>
+                                {formatEventTime(ev.start)}
+                              </span>
+                            )}
                             {ev.location && ev.location.startsWith('http') && (
-                              <a
-                                href={ev.location}
-                                target="_blank"
-                                rel="noreferrer"
-                                onClick={(e) => e.stopPropagation()}
-                                className="island-btn-ghost"
-                                style={{ padding: '1px 4px', fontSize: '9px' }}
-                                title="Join Meeting"
-                              >
+                              <a href={ev.location} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="island-btn-ghost" style={{ padding: '1px 4px', fontSize: '9px' }} title="Join Meeting">
                                 <Video size={9} />
                               </a>
                             )}
@@ -793,10 +798,14 @@ export const DynamicIslandView: React.FC = () => {
                       ))}
                     </div>
                   ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flex: 1, gap: '3px' }}>
-                      <Calendar size={14} color="rgba(255, 255, 255, 0.4)" />
-                      <span style={{ fontSize: '11px', color: 'rgba(255, 255, 255, 0.7)' }}>No more events today</span>
-                      <span style={{ fontSize: '9px', color: 'rgba(255, 255, 255, 0.4)' }}>Apple & Google Calendar synced</span>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flex: 1, gap: '4px', paddingTop: '6px' }}>
+                      <Calendar size={14} color="rgba(255, 255, 255, 0.3)" />
+                      <span style={{ fontSize: '11px', color: 'rgba(255, 255, 255, 0.7)' }}>Your day is clear</span>
+                      {calendar.nextUpcomingEvent && (
+                        <span style={{ fontSize: '9px', color: 'rgba(255, 255, 255, 0.4)', textAlign: 'center', maxWidth: '130px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          Next: {new Date(calendar.nextUpcomingEvent.start).toLocaleDateString([], { month: 'short', day: 'numeric' })} · {calendar.nextUpcomingEvent.title}
+                        </span>
+                      )}
                     </div>
                   )}
                 </div>

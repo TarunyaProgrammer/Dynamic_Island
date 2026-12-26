@@ -3,7 +3,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {
   Settings, Monitor, Keyboard, Puzzle, Shield, Database, Info,
   CheckCircle2, AlertCircle, Loader2, ExternalLink, Key, Trash2,
-  RefreshCw, Download, Upload,
+  RefreshCw, Download, Upload, Calendar, CalendarDays, Lock,
+  AlertTriangle, Sparkles, ShieldCheck, Save, ChevronDown, ChevronRight, Cpu, Bot,
 } from 'lucide-react';
 import '../styles/panels.css';
 import { useSettings } from '../hooks/useSettings';
@@ -114,12 +115,56 @@ const SliderRow: React.FC<SliderRowProps> = ({ label, hint, value, min, max, ste
 const GoogleCalendarCard: React.FC = () => {
   const [status, setStatus] = useState<'disconnected' | 'connecting' | 'connected' | 'error'>('disconnected');
   const [isLoading, setIsLoading] = useState(false);
+  const [showConfig, setShowConfig] = useState(false);
+  const [clientIdInput, setClientIdInput] = useState('');
+  const [clientSecretInput, setClientSecretInput] = useState('');
+  const [isConfigured, setIsConfigured] = useState(false);
+  const [isEnv, setIsEnv] = useState(false);
+  const [configFeedback, setConfigFeedback] = useState<string | null>(null);
+
+  const loadConfig = useCallback(async () => {
+    try {
+      const cfg = await window.beacon.calendar.googleAuth.getConfig();
+      setIsConfigured(cfg.configured);
+      setIsEnv(cfg.isEnv);
+      if (cfg.clientId) {
+        setClientIdInput(cfg.clientId);
+      }
+    } catch {
+      // Ignore
+    }
+  }, []);
 
   useEffect(() => {
     window.beacon.calendar.googleAuth.status().then((res) => setStatus(res.status));
-  }, []);
+    loadConfig();
+  }, [loadConfig]);
+
+  const handleSaveConfig = async () => {
+    if (!clientIdInput.trim()) {
+      setConfigFeedback('Client ID cannot be blank');
+      return;
+    }
+    try {
+      await window.beacon.calendar.googleAuth.setConfig({
+        clientId: clientIdInput.trim(),
+        clientSecret: clientSecretInput.trim() || undefined,
+      });
+      await loadConfig();
+      setConfigFeedback('Credentials saved successfully');
+      setTimeout(() => setConfigFeedback(null), 3000);
+    } catch {
+      setConfigFeedback('Failed to save credentials');
+    }
+  };
 
   const handleConnect = async () => {
+    if (!isConfigured && !clientIdInput.trim()) {
+      setShowConfig(true);
+      setConfigFeedback('Please enter your Google OAuth Client ID to connect');
+      return;
+    }
+
     setIsLoading(true);
     setStatus('connecting');
     try {
@@ -146,41 +191,193 @@ const GoogleCalendarCard: React.FC = () => {
   const isConnected = status === 'connected';
 
   return (
-    <div className={`integration-card ${isConnected ? 'integration-card-connected' : ''}`}>
-      <div className="integration-icon" style={{ background: 'rgba(66,133,244,0.12)' }}>
-        🗓️
-      </div>
-      <div className="integration-meta">
-        <div className="integration-name">Google Calendar</div>
-        <div className={`integration-status ${isConnected ? 'integration-status-connected' : ''}`}>
-          {status === 'connected' && '✅ Connected — events syncing'}
-          {status === 'disconnected' && 'Not connected'}
-          {status === 'connecting' && '⏳ Opening browser…'}
-          {status === 'error' && '⚠️ Connection failed — try again'}
+    <div
+      className={`integration-card ${isConnected ? 'integration-card-connected' : ''}`}
+      style={{ flexDirection: 'column', alignItems: 'stretch', gap: '12px' }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div className="integration-icon" style={{ background: 'rgba(66,133,244,0.12)' }}>
+            <Calendar size={18} color="#4285F4" />
+          </div>
+          <div className="integration-meta">
+            <div className="integration-name">Google Calendar</div>
+            <div
+              className={`integration-status ${isConnected ? 'integration-status-connected' : ''}`}
+              style={{ display: 'flex', alignItems: 'center', gap: '5px' }}
+            >
+              {status === 'connected' && (
+                <>
+                  <CheckCircle2 size={12} color="#10B981" />
+                  <span>Connected — events syncing</span>
+                </>
+              )}
+              {status === 'disconnected' && <span>{isConfigured ? 'Ready to connect' : 'Credentials needed'}</span>}
+              {status === 'connecting' && (
+                <>
+                  <Loader2 size={12} style={{ animation: 'spin 1s linear infinite' }} color="#D97706" />
+                  <span>Opening browser…</span>
+                </>
+              )}
+              {status === 'error' && (
+                <>
+                  <AlertCircle size={12} color="#EF4444" />
+                  <span>Connection failed — check credentials</span>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <button
+            onClick={() => setShowConfig((prev) => !prev)}
+            style={{
+              background: 'rgba(255,255,255,0.06)',
+              border: 'none',
+              borderRadius: '7px',
+              padding: '6px 10px',
+              fontSize: '11px',
+              color: 'var(--text-secondary)',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px',
+            }}
+            title="Configure OAuth Credentials"
+          >
+            <Settings size={12} />
+            <span>{showConfig ? 'Hide' : 'Configure'}</span>
+            {showConfig ? <ChevronDown size={11} /> : <ChevronRight size={11} />}
+          </button>
+
+          <button
+            onClick={isConnected ? handleDisconnect : handleConnect}
+            disabled={isLoading || status === 'connecting'}
+            style={{
+              padding: '6px 14px',
+              borderRadius: '7px',
+              fontSize: '12px',
+              fontWeight: 600,
+              border: 'none',
+              cursor: isLoading ? 'not-allowed' : 'pointer',
+              background: isConnected ? 'rgba(239,68,68,0.12)' : 'rgba(217,119,6,0.15)',
+              color: isConnected ? '#f87171' : '#D97706',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '5px',
+              transition: 'all 0.15s ease',
+              opacity: isLoading ? 0.5 : 1,
+            }}
+          >
+            {isLoading && <Loader2 size={12} style={{ animation: 'spin 1s linear infinite' }} />}
+            {isConnected ? 'Disconnect' : 'Connect'}
+          </button>
         </div>
       </div>
-      <button
-        onClick={isConnected ? handleDisconnect : handleConnect}
-        disabled={isLoading || status === 'connecting'}
-        style={{
-          padding: '6px 14px',
-          borderRadius: '7px',
-          fontSize: '12px',
-          fontWeight: 600,
-          border: 'none',
-          cursor: isLoading ? 'not-allowed' : 'pointer',
-          background: isConnected ? 'rgba(239,68,68,0.12)' : 'rgba(217,119,6,0.15)',
-          color: isConnected ? '#f87171' : '#D97706',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '5px',
-          transition: 'all 0.15s ease',
-          opacity: isLoading ? 0.5 : 1,
-        }}
-      >
-        {isLoading && <Loader2 size={12} style={{ animation: 'spin 1s linear infinite' }} />}
-        {isConnected ? 'Disconnect' : 'Connect'}
-      </button>
+
+      {showConfig && (
+        <div
+          style={{
+            padding: '12px',
+            borderRadius: '8px',
+            background: 'rgba(255,255,255,0.03)',
+            border: '1px solid rgba(255,255,255,0.06)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '10px',
+          }}
+        >
+          <div style={{ fontSize: '11px', color: 'var(--text-muted)', lineHeight: 1.4 }}>
+            Register an OAuth 2.0 Client ID (type: <strong>Desktop app</strong>) in your{' '}
+            <a
+              href="https://console.cloud.google.com/apis/credentials"
+              target="_blank"
+              rel="noreferrer"
+              style={{ color: '#D97706', textDecoration: 'none' }}
+            >
+              Google Cloud Console <ExternalLink size={10} style={{ verticalAlign: 'middle' }} />
+            </a>
+            . Enable Google Calendar API and add your email to Test Users in the OAuth Consent Screen.
+          </div>
+
+          <div>
+            <label style={{ fontSize: '11px', color: 'var(--text-secondary)', display: 'block', marginBottom: '4px' }}>
+              OAuth Client ID
+            </label>
+            <input
+              type="text"
+              placeholder="e.g. 123456789-abcdef.apps.googleusercontent.com"
+              value={clientIdInput}
+              onChange={(e) => {
+                setClientIdInput(e.target.value);
+                setConfigFeedback(null);
+              }}
+              style={{
+                width: '100%',
+                boxSizing: 'border-box',
+                background: 'rgba(255,255,255,0.04)',
+                border: '1px solid rgba(255,255,255,0.08)',
+                borderRadius: '6px',
+                padding: '7px 10px',
+                fontSize: '11px',
+                color: 'var(--text-primary)',
+                outline: 'none',
+                fontFamily: 'JetBrains Mono, monospace',
+              }}
+            />
+          </div>
+
+          <div>
+            <label style={{ fontSize: '11px', color: 'var(--text-secondary)', display: 'block', marginBottom: '4px' }}>
+              Client Secret (Optional for Desktop app)
+            </label>
+            <input
+              type="password"
+              placeholder="•••••••••••••••• (Optional)"
+              value={clientSecretInput}
+              onChange={(e) => setClientSecretInput(e.target.value)}
+              style={{
+                width: '100%',
+                boxSizing: 'border-box',
+                background: 'rgba(255,255,255,0.04)',
+                border: '1px solid rgba(255,255,255,0.08)',
+                borderRadius: '6px',
+                padding: '7px 10px',
+                fontSize: '11px',
+                color: 'var(--text-primary)',
+                outline: 'none',
+                fontFamily: 'JetBrains Mono, monospace',
+              }}
+            />
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '2px' }}>
+            <span style={{ fontSize: '11px', color: configFeedback?.includes('saved') ? '#10B981' : '#f87171' }}>
+              {configFeedback || (isEnv ? 'Loaded from environment variable' : isConfigured ? 'Configured locally' : '')}
+            </span>
+
+            <button
+              onClick={handleSaveConfig}
+              style={{
+                padding: '6px 14px',
+                borderRadius: '6px',
+                fontSize: '11px',
+                fontWeight: 600,
+                border: 'none',
+                cursor: 'pointer',
+                background: 'rgba(217,119,6,0.2)',
+                color: '#D97706',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+              }}
+            >
+              <Save size={12} /> Save Credentials
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
@@ -198,21 +395,39 @@ const AppleCalendarCard: React.FC = () => {
 
   return (
     <div className={`integration-card ${status === 'granted' ? 'integration-card-connected' : ''}`}>
-      <div className="integration-icon" style={{ background: 'rgba(255,107,107,0.12)' }}>
-        🍎
+      <div className="integration-icon" style={{ background: 'rgba(239,68,68,0.12)' }}>
+        <CalendarDays size={18} color="#f87171" />
       </div>
       <div className="integration-meta">
         <div className="integration-name">Apple Calendar</div>
-        <div className={`integration-status ${status === 'granted' ? 'integration-status-connected' : ''}`}>
-          {status === 'checking' && '⏳ Checking access…'}
-          {status === 'granted' && '✅ Access granted — events syncing'}
-          {status === 'denied' && '🔒 Access denied — open System Settings → Privacy → Calendars'}
-          {status === 'unavailable' && 'Not available'}
+        <div
+          className={`integration-status ${status === 'granted' ? 'integration-status-connected' : ''}`}
+          style={{ display: 'flex', alignItems: 'center', gap: '5px' }}
+        >
+          {status === 'checking' && (
+            <>
+              <Loader2 size={12} style={{ animation: 'spin 1s linear infinite' }} />
+              <span>Checking access…</span>
+            </>
+          )}
+          {status === 'granted' && (
+            <>
+              <CheckCircle2 size={12} color="#10B981" />
+              <span>Access granted — events syncing</span>
+            </>
+          )}
+          {status === 'denied' && (
+            <>
+              <Lock size={12} color="#EF4444" />
+              <span>Access denied — open System Settings → Privacy → Calendars</span>
+            </>
+          )}
+          {status === 'unavailable' && <span>Not available</span>}
         </div>
       </div>
       {status === 'denied' && (
         <button
-          onClick={() => window.beacon.windows.quitApp()}
+          onClick={() => void window.beacon.apple.openCalendarSettings()}
           style={{
             padding: '6px 12px',
             borderRadius: '7px',
@@ -235,7 +450,7 @@ const AppleCalendarCard: React.FC = () => {
 
 interface AIProviderCardProps {
   name: string;
-  icon: string;
+  icon: React.ReactNode;
   provider: 'gemini' | 'openai' | 'anthropic';
   placeholder: string;
 }
@@ -277,13 +492,20 @@ const AIProviderCard: React.FC<AIProviderCardProps> = ({ name, icon, provider, p
   return (
     <div className="integration-card" style={{ flexDirection: 'column', alignItems: 'stretch', gap: '12px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-        <div className="integration-icon" style={{ background: 'rgba(255,255,255,0.06)', fontSize: '18px' }}>
+        <div className="integration-icon" style={{ background: 'rgba(255,255,255,0.06)', fontSize: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {icon}
         </div>
         <div className="integration-meta">
           <div className="integration-name">{name}</div>
           <div className={`integration-status ${hasKey ? 'integration-status-connected' : ''}`}>
-            {hasKey ? '✅ API key saved' : 'No key — AI features disabled'}
+            {hasKey ? (
+              <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#10B981' }}>
+                <CheckCircle2 size={12} />
+                <span>API key saved</span>
+              </span>
+            ) : (
+              'No key — AI features disabled'
+            )}
           </div>
         </div>
         {hasKey && (
@@ -346,18 +568,23 @@ export const SettingsView: React.FC = () => {
   const { settings, updateSettings } = useSettings();
   const [dataMsg, setDataMsg] = useState('');
   const [shortcutInput, setShortcutInput] = useState('');
+  const [settingsMsg, setSettingsMsg] = useState('');
 
   useEffect(() => {
     if (settings?.globalShortcut) setShortcutInput(settings.globalShortcut);
   }, [settings?.globalShortcut]);
 
-  const handleToggle = useCallback(async (key: string, value: boolean) => {
-    if (key === 'launchAtLogin') {
-      await window.beacon.app.setOpenAtLogin(value);
-    } else {
-      await updateSettings({ [key]: value } as any);
+  const applySettings = useCallback(async (partial: Record<string, unknown>) => {
+    try {
+      setSettingsMsg('');
+      await updateSettings(partial as any);
+    } catch (error) {
+      setSettingsMsg(error instanceof Error ? error.message : 'Could not apply that setting.');
     }
   }, [updateSettings]);
+
+  const handleToggle = useCallback((key: string, value: boolean) =>
+    applySettings({ [key]: value }), [applySettings]);
 
   const tabs: { id: SettingsTab; icon: React.ReactNode; label: string }[] = [
     { id: 'general',      icon: <Settings size={13} />,  label: 'General' },
@@ -371,10 +598,10 @@ export const SettingsView: React.FC = () => {
 
   const runDataAction = async (action: () => Promise<any>, successMsg: string) => {
     try {
-      await action();
-      setDataMsg(`✅ ${successMsg}`);
+      const result = await action();
+      setDataMsg(result === null ? 'Cancelled' : successMsg);
     } catch {
-      setDataMsg('❌ Action failed');
+      setDataMsg('Action failed');
     }
     setTimeout(() => setDataMsg(''), 3000);
   };
@@ -437,12 +664,19 @@ export const SettingsView: React.FC = () => {
                 checked={settings.launchAtLogin}
                 onChange={(v) => handleToggle('launchAtLogin', v)}
               />
+              {!settings.launchAtLogin && (
+                <div style={{ padding: '10px 12px', borderRadius: '8px', background: 'rgba(217,119,6,0.08)', border: '1px solid rgba(217,119,6,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+                  <span style={{ fontSize: '11px', lineHeight: 1.45, color: 'var(--text-secondary)' }}>Friction to your goals increases when Beacon does not open at login.</span>
+                  <button onClick={() => void applySettings({ launchAtLogin: true })} style={{ border: 'none', borderRadius: '6px', padding: '6px 9px', background: 'rgba(217,119,6,0.18)', color: '#D97706', cursor: 'pointer', fontSize: '11px', fontWeight: 700, whiteSpace: 'nowrap' }}>Enable Open at Login</button>
+                </div>
+              )}
+              {settingsMsg && <div style={{ fontSize: '11px', color: '#f87171' }}>{settingsMsg}</div>}
               <div className="settings-divider" />
               <ToggleRow
                 label="Notification Badge"
                 hint="Show a badge on the Beacon dock icon when goals need attention"
                 checked={settings.notificationBadge ?? true}
-                onChange={(v) => updateSettings({ notificationBadge: v })}
+                onChange={(v) => void applySettings({ notificationBadge: v })}
               />
             </div>
 
@@ -453,10 +687,10 @@ export const SettingsView: React.FC = () => {
                 hint="Choose where the island anchors on screen"
                 value={settings.islandPosition}
                 options={[
-                  { value: 'notch', label: '⬛ Camera Notch' },
-                  { value: 'floating', label: '🪟 Floating Window' },
+                  { value: 'notch', label: 'Camera Notch' },
+                  { value: 'floating', label: 'Floating Window' },
                 ]}
-                onChange={(v) => updateSettings({ islandPosition: v as any })}
+                onChange={(v) => void applySettings({ islandPosition: v })}
               />
               <div className="settings-divider" />
               <SliderRow
@@ -467,7 +701,7 @@ export const SettingsView: React.FC = () => {
                 max={10}
                 step={0.5}
                 format={(v) => `${v}s`}
-                onChange={(v) => updateSettings({ autoCollapseDelay: v })}
+                onChange={(v) => void applySettings({ autoCollapseDelay: v })}
               />
               <div className="settings-divider" />
               <SliderRow
@@ -478,21 +712,21 @@ export const SettingsView: React.FC = () => {
                 max={1.0}
                 step={0.05}
                 format={(v) => `${Math.round(v * 100)}%`}
-                onChange={(v) => updateSettings({ islandOpacity: v })}
+                onChange={(v) => void applySettings({ islandOpacity: v })}
               />
               <div className="settings-divider" />
               <ToggleRow
                 label="Show in All Spaces"
                 hint="Island stays visible across Mission Control desktops"
                 checked={settings.showInAllSpaces}
-                onChange={(v) => updateSettings({ showInAllSpaces: v })}
+                onChange={(v) => void applySettings({ showInAllSpaces: v })}
               />
               <div className="settings-divider" />
               <ToggleRow
                 label="Calendar in Island"
                 hint="Show the next upcoming event pill in the expanded island"
                 checked={settings.calendarShowInIsland ?? true}
-                onChange={(v) => updateSettings({ calendarShowInIsland: v })}
+                onChange={(v) => void applySettings({ calendarShowInIsland: v })}
               />
             </div>
           </>
@@ -506,22 +740,22 @@ export const SettingsView: React.FC = () => {
               label="Theme"
               value={settings.theme ?? 'dark'}
               options={[
-                { value: 'dark', label: '🌑 Dark (default)' },
-                { value: 'system', label: '🖥️ Follow system' },
+                { value: 'dark', label: 'Dark (default)' },
+                { value: 'system', label: 'Follow system' },
               ]}
-              onChange={(v) => updateSettings({ theme: v as any })}
+              onChange={(v) => void applySettings({ theme: v })}
             />
             <div className="settings-divider" />
             <SelectRow
               label="Sound Mode"
               hint="Controls interaction sounds across all Beacon surfaces"
-              value={settings.soundMode ?? 'subtle'}
+              value={settings.soundMode ?? 'silent'}
               options={[
-                { value: 'silent', label: '🔇 Silent' },
-                { value: 'subtle', label: '🔉 Subtle (default)' },
-                { value: 'full', label: '🔊 Full' },
+                { value: 'silent', label: 'Silent' },
+                { value: 'subtle', label: 'Subtle' },
+                { value: 'full', label: 'Full' },
               ]}
-              onChange={(v) => updateSettings({ soundMode: v as any })}
+              onChange={(v) => void applySettings({ soundMode: v })}
             />
           </div>
         )}
@@ -554,7 +788,7 @@ export const SettingsView: React.FC = () => {
                     placeholder="e.g. CommandOrControl+Shift+B"
                   />
                   <button
-                    onClick={() => updateSettings({ globalShortcut: shortcutInput })}
+                    onClick={() => void applySettings({ globalShortcut: shortcutInput })}
                     style={{
                       padding: '5px 12px',
                       borderRadius: '7px',
@@ -610,9 +844,9 @@ export const SettingsView: React.FC = () => {
               <p style={{ fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.55 }}>
                 Keys are encrypted with macOS Keychain (safeStorage). They never leave your Mac.
               </p>
-              <AIProviderCard name="Google Gemini" icon="✦" provider="gemini"   placeholder="AIza…" />
-              <AIProviderCard name="OpenAI GPT-4o" icon="⬡" provider="openai"   placeholder="sk-…" />
-              <AIProviderCard name="Anthropic Claude" icon="◈" provider="anthropic" placeholder="sk-ant-…" />
+              <AIProviderCard name="Google Gemini" icon={<Sparkles size={16} color="#4285F4" />} provider="gemini" placeholder="AIza…" />
+              <AIProviderCard name="OpenAI GPT-4o" icon={<Cpu size={16} color="#10A37F" />} provider="openai" placeholder="sk-…" />
+              <AIProviderCard name="Anthropic Claude" icon={<Bot size={16} color="#D97706" />} provider="anthropic" placeholder="sk-ant-…" />
             </div>
           </>
         )}
@@ -800,16 +1034,26 @@ export const SettingsView: React.FC = () => {
             </div>
 
             <div className="danger-zone">
-              <div className="danger-zone-title">⚠️ Danger Zone</div>
+              <div className="danger-zone-title" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <AlertTriangle size={14} color="#f87171" />
+                <span>Danger Zone</span>
+              </div>
               <div className="settings-row">
                 <div className="settings-row-label">
                   <span className="settings-row-label-text" style={{ color: 'var(--danger-text)' }}>Delete all Beacon data</span>
                   <span className="settings-row-label-hint">Permanently removes all goals, progress, and settings. This cannot be undone.</span>
                 </div>
                 <button
-                  onClick={() => {
+                  onClick={async () => {
                     if (window.confirm('This will permanently delete ALL your Beacon data. Are you absolutely sure?')) {
-                      window.confirm('Last chance — click OK to delete everything.') && window.beacon.windows.quitApp();
+                      if (window.confirm('A safety backup will be created first. Continue?')) {
+                        try {
+                          const result = await window.beacon.data.resetAllData();
+                          setDataMsg(`All Beacon data was removed. Safety backup: ${result.backupPath}`);
+                        } catch (error) {
+                          setDataMsg(error instanceof Error ? error.message : 'Could not remove Beacon data.');
+                        }
+                      }
                     }
                   }}
                   style={{
@@ -836,7 +1080,22 @@ export const SettingsView: React.FC = () => {
         {activeTab === 'about' && (
           <>
             <div className="settings-section" style={{ alignItems: 'center', textAlign: 'center', gap: '10px' }}>
-              <div style={{ fontSize: '40px', marginBottom: '4px' }}>🪩</div>
+              <div
+                style={{
+                  width: '52px',
+                  height: '52px',
+                  borderRadius: '14px',
+                  background: 'linear-gradient(135deg, rgba(217,119,6,0.2) 0%, rgba(217,119,6,0.05) 100%)',
+                  border: '1px solid rgba(217,119,6,0.3)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  margin: '0 auto 6px auto',
+                  boxShadow: '0 4px 16px rgba(217,119,6,0.15)',
+                }}
+              >
+                <ShieldCheck size={26} color="#D97706" />
+              </div>
               <div style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-primary)' }}>Beacon</div>
               <div className="version-badge">
                 v{window.beacon.app?.getVersion?.() ?? '1.0.0'}
@@ -881,12 +1140,12 @@ export const SettingsView: React.FC = () => {
               <div className="settings-row">
                 <div className="settings-row-label">
                   <span className="settings-row-label-text">Check for updates</span>
-                  <span className="settings-row-label-hint">Manual check — auto-updates coming soon</span>
+                  <span className="settings-row-label-hint">Update checks are not configured in this build</span>
                 </div>
                 <button
                   onClick={async () => {
                     const result = await window.beacon.app.checkForUpdate();
-                    alert(result.updateAvailable ? '🎉 Update available!' : `✅ You're on the latest version (${result.currentVersion})`);
+                    alert(result.message);
                   }}
                   style={{
                     padding: '5px 12px',
@@ -908,7 +1167,7 @@ export const SettingsView: React.FC = () => {
             </div>
 
             <div style={{ fontSize: '11px', color: 'var(--text-muted)', textAlign: 'center', lineHeight: 1.5 }}>
-              © 2026 Tarunya Kesharwani. Proprietary License. All Rights Reserved.
+              Beacon is open source under the MIT License.
             </div>
           </>
         )}

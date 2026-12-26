@@ -148,7 +148,9 @@ export interface CalendarEvent {
   source: CalendarEventSource;
   isAllDay?: boolean;
   location?: string;
-  color?: string;       // hex, passed through from Google
+  notes?: string;
+  url?: string;
+  color?: string;       // hex, passed through from source calendar
 }
 
 /** OAuth connection state for Google Calendar */
@@ -160,6 +162,15 @@ export interface GoogleCalendarInfo {
   name: string;
   color: string;
   enabled: boolean;
+}
+
+/** Info about a local Apple/Google calendar for filter UI */
+export interface UnifiedCalendarInfo {
+  id: string;
+  name: string;
+  color?: string;
+  source: CalendarEventSource;
+  isSubscribed?: boolean;
 }
 
 /** Append-only unit for future multi-device sync; never sync the SQLite file. */

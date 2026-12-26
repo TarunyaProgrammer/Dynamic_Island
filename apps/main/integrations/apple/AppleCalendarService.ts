@@ -6,11 +6,28 @@ import fs from 'node:fs';
 import { describeAppleIntegrationError, shouldFallbackToJxa } from './AppleIntegrationErrors';
 
 const execFileAsync = promisify(execFile);
-export interface AppleCalendarEvent { id: string; title: string; start: string; end: string; calendar: string; }
+export interface AppleCalendarEvent {
+  id: string;
+  title: string;
+  start: string;
+  end: string;
+  calendar: string;
+  isAllDay?: boolean;
+  location?: string;
+  notes?: string;
+  color?: string;
+  url?: string;
+}
+export interface AppleCalendarInfo {
+  id: string;
+  title: string;
+  color?: string;
+  isSubscribed?: boolean;
+}
 export interface AppleReminder { id: string; title: string; dueDate?: string; list: string; }
 
 /**
- * Native EventKit boundary. Read-only by design.
+ * Native EventKit boundary.
  *
  * Strategy:
  *   1. Try the compiled BeaconEventKitHelper binary, which requests access on demand.
@@ -30,10 +47,53 @@ export class AppleCalendarService {
       const endIso = end.toISOString().replace(/\.\d{3}Z$/, 'Z');
       return await this.run<AppleCalendarEvent[]>('calendar', startIso, endIso);
     } catch (error) {
-      // EventKit is the only path that can request Calendar permission. Do not
-      // replace a denial or request failure with an unrelated AppleScript error.
       if (!shouldFallbackToJxa(error)) throw error;
       return this.runJxaCalendar(start, end);
+    }
+  }
+
+  async calendars(): Promise<AppleCalendarInfo[]> {
+    try {
+      return await this.run<AppleCalendarInfo[]>('calendars');
+    } catch (error) {
+      if (!shouldFallbackToJxa(error)) throw error;
+      return this.runJxaCalendars();
+    }
+  }
+
+  async createEvent(params: {
+    calendar?: string;
+    title: string;
+    start: string;
+    end: string;
+    isAllDay?: boolean;
+    location?: string;
+    notes?: string;
+  }): Promise<{ id: string; title?: string }> {
+    try {
+      return await this.run<{ id: string; title?: string }>(
+        'create_event',
+        params.calendar || '',
+        params.title,
+        params.start,
+        params.end,
+        params.isAllDay ? 'true' : 'false',
+        params.location || '',
+        params.notes || '',
+      );
+    } catch (error) {
+      if (!shouldFallbackToJxa(error)) throw error;
+      return this.runJxaCreateEvent(params);
+    }
+  }
+
+  async deleteEvent(id: string): Promise<{ success: boolean }> {
+    const rawId = id.replace(/^apple:/, '');
+    try {
+      return await this.run<{ success: boolean }>('delete_event', rawId);
+    } catch (error) {
+      if (!shouldFallbackToJxa(error)) throw error;
+      return this.runJxaDeleteEvent(rawId);
     }
   }
 
@@ -68,7 +128,7 @@ export class AppleCalendarService {
       try {
         evts = c.events.whose({
           _and: [
-            { startDate: { _greaterThanEquals: startDate } },
+            { endDate: { _greaterThan: startDate } },
             { startDate: { _lessThan: endDate } }
           ]
         })();
@@ -81,7 +141,12 @@ export class AppleCalendarService {
             title: e.summary() || "Untitled Event",
             start: e.startDate().toISOString(),
             end: e.endDate().toISOString(),
-            calendar: c.name()
+            calendar: c.name(),
+            isAllDay: Boolean(e.alldayEvent ? e.alldayEvent() : false),
+            location: e.location ? e.location() : undefined,
+            notes: e.description ? e.description() : undefined,
+            url: e.url ? e.url() : undefined,
+            color: c.color ? c.color() : undefined
           });
         } catch(e2) {}
       }
@@ -94,6 +159,114 @@ export class AppleCalendarService {
 `;
 
     return this.execOsascript<AppleCalendarEvent[]>(script, 'calendar');
+  }
+
+  private async runJxaCalendars(): Promise<AppleCalendarInfo[]> {
+    const script = `
+(() => {
+  try {
+    const cal = Application("Calendar");
+    const cals = cal.calendars();
+    const results = [];
+    for (let i = 0; i < cals.length; i++) {
+      const c = cals[i];
+      try {
+        results.push({
+          id: String(c.id ? c.id() : c.name()),
+          title: String(c.name()),
+          color: c.color ? c.color() : undefined,
+          isSubscribed: false
+        });
+      } catch(e) {}
+    }
+    return JSON.stringify(results);
+  } catch(err) {
+    return JSON.stringify({ error: String(err.message || err) });
+  }
+})()
+`;
+    return this.execOsascript<AppleCalendarInfo[]>(script, 'calendars');
+  }
+
+  private async runJxaCreateEvent(params: {
+    calendar?: string;
+    title: string;
+    start: string;
+    end: string;
+    isAllDay?: boolean;
+    location?: string;
+    notes?: string;
+  }): Promise<{ id: string; title?: string }> {
+    const safeTitle = JSON.stringify(params.title);
+    const safeStart = JSON.stringify(params.start);
+    const safeEnd = JSON.stringify(params.end);
+    const safeLoc = JSON.stringify(params.location || '');
+    const safeNotes = JSON.stringify(params.notes || '');
+    const safeCal = JSON.stringify(params.calendar || '');
+    const isAllDay = Boolean(params.isAllDay);
+
+    const script = `
+(() => {
+  try {
+    const calApp = Application("Calendar");
+    const targetName = ${safeCal};
+    let targetCal = null;
+    const cals = calApp.calendars();
+    for (let i = 0; i < cals.length; i++) {
+      if (targetName && cals[i].name().toLowerCase() === targetName.toLowerCase()) {
+        targetCal = cals[i];
+        break;
+      }
+    }
+    if (!targetCal && cals.length > 0) targetCal = cals[0];
+    if (!targetCal) throw new Error("No calendar available");
+
+    const props = {
+      summary: ${safeTitle},
+      startDate: new Date(${safeStart}),
+      endDate: new Date(${safeEnd}),
+      alldayEvent: ${isAllDay}
+    };
+    if (${safeLoc}) props.location = ${safeLoc};
+    if (${safeNotes}) props.description = ${safeNotes};
+
+    const newEvt = calApp.Event(props);
+    targetCal.events.push(newEvt);
+    return JSON.stringify({ id: String(newEvt.uid ? newEvt.uid() : "created"), title: ${safeTitle} });
+  } catch(err) {
+    return JSON.stringify({ error: String(err.message || err) });
+  }
+})()
+`;
+    return this.execOsascript<{ id: string; title?: string }>(script, 'create_event');
+  }
+
+  private async runJxaDeleteEvent(id: string): Promise<{ success: boolean }> {
+    const safeId = JSON.stringify(id);
+    const script = `
+(() => {
+  try {
+    const calApp = Application("Calendar");
+    const targetId = ${safeId};
+    const cals = calApp.calendars();
+    for (let i = 0; i < cals.length; i++) {
+      const c = cals[i];
+      let evts;
+      try {
+        evts = c.events.whose({ uid: targetId })();
+      } catch(e) { evts = []; }
+      if (evts && evts.length > 0) {
+        calApp.delete(evts[0]);
+        return JSON.stringify({ success: true });
+      }
+    }
+    return JSON.stringify({ success: false, error: "Event not found" });
+  } catch(err) {
+    return JSON.stringify({ error: String(err.message || err) });
+  }
+})()
+`;
+    return this.execOsascript<{ success: boolean }>(script, 'delete_event');
   }
 
   private async runJxaReminders(): Promise<AppleReminder[]> {
@@ -162,7 +335,7 @@ export class AppleCalendarService {
       throw new Error(describeAppleIntegrationError(command, new Error(msg)));
     }
 
-    return Array.isArray(parsed) ? (parsed as T) : ([] as T);
+    return parsed as T;
   }
 
   // ─── Binary Helper ────────────────────────────────────────────────────────

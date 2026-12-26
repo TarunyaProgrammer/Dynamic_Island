@@ -28,6 +28,7 @@ import { ReminderPolicyModal } from '../components/ReminderPolicyModal';
 import { DataTrustModal } from '../components/DataTrustModal';
 import { WeeklyReviewView } from '../components/WeeklyReviewView';
 import { SettingsView } from '../components/SettingsView';
+import { CalendarView } from '../components/CalendarView';
 
 export const MainAppView: React.FC = () => {
   const [viewMode, setViewMode] = useState<'today' | 'goals' | 'focus' | 'review' | 'calendar' | 'settings' | 'help'>('today');
@@ -132,7 +133,7 @@ export const MainAppView: React.FC = () => {
           setViewMode('focus');
         } else if (e.key === '4') {
           e.preventDefault();
-          setViewMode('review');
+          setViewMode('calendar');
         } else if (e.key === 'z' && !e.shiftKey && !isInputFocused) {
           e.preventDefault();
           undo();
@@ -443,15 +444,15 @@ export const MainAppView: React.FC = () => {
       ) : viewMode === 'settings' ? (
         <SettingsView />
       ) : viewMode === 'calendar' ? (
-        <div style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column', padding: '20px 24px' }}>
-          <div style={{ marginBottom: '12px' }}>
-            <div style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', marginBottom: '4px' }}>Calendar</div>
-            <div style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-primary)' }}>Your Schedule</div>
-          </div>
-          <div style={{ color: 'var(--text-muted)', fontSize: '13px' }}>
-            Full calendar view coming soon — see today's events in the Today tab.
-          </div>
-        </div>
+        <CalendarView
+          goals={goals}
+          actions={today.actions}
+          onStartFocus={(goalId, actionId, minutes) => {
+            void window.beacon.focus.start(minutes, goalId, actionId);
+            setFocusGoalId(goalId);
+            setViewMode('focus');
+          }}
+        />
       ) : viewMode === 'today' ? (
         <TodayView
           plan={today.plan}
@@ -552,10 +553,11 @@ export const MainAppView: React.FC = () => {
                     cursor: 'pointer',
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: '3px',
+                    gap: '4px',
                   }}
                 >
-                  ✦ Tap spirit to talk
+                  <MessageSquare size={11} />
+                  <span>Tap spirit to talk</span>
                 </span>
                 {stats?.momentumDeltaPercent !== undefined && stats.momentumDeltaPercent !== 0 && (
                   <>
@@ -852,7 +854,7 @@ export const MainAppView: React.FC = () => {
                 Today's Focus
               </span>
               <span style={{ fontSize: '10px', fontWeight: 700, color: '#ffffff', letterSpacing: '0.02em' }}>
-                ✦ 2h 30m · 62%
+                2h 30m · 62%
               </span>
             </div>
 

@@ -24,6 +24,14 @@ describe('Island window layout', () => {
     });
   });
 
+  it('places a floating Island below the menu bar', () => {
+    expect(islandBoundsFor(display, 'collapsed', 'floating')).toMatchObject({
+      x: -820,
+      y: 52,
+      width: COLLAPSED_ISLAND_SIZE.width,
+    });
+  });
+
   it('keeps the collapsed Island passive but forwards hover', () => {
     expect(islandNativePolicyFor('collapsed')).toEqual({
       focusable: false,

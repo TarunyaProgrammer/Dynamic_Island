@@ -1,4 +1,5 @@
 export type IslandVisualState = 'collapsed' | 'expanded';
+export type IslandPosition = 'notch' | 'floating';
 
 export interface DisplayBounds {
   x: number;
@@ -14,6 +15,7 @@ export const ISLAND_TRANSITION_MS = 280;
 export const islandBoundsFor = (
   display: DisplayBounds,
   state: IslandVisualState,
+  position: IslandPosition = 'notch',
 ): DisplayBounds => {
   const size = state === 'expanded'
     ? EXPANDED_ISLAND_SIZE
@@ -21,7 +23,7 @@ export const islandBoundsFor = (
 
   return {
     x: Math.round(display.x + (display.width - size.width) / 2),
-    y: display.y,
+    y: position === 'floating' ? display.y + 28 : display.y,
     width: size.width,
     height: size.height,
   };

@@ -1,8 +1,16 @@
 // apps/main/notifications/NotificationService.ts
-import { Notification } from '@electron-bridge';
+import { app, Notification } from '@electron-bridge';
 
 export class NotificationService {
+  private static badgeEnabled = true;
+
+  static setBadgeEnabled(enabled: boolean): void {
+    this.badgeEnabled = enabled;
+    if (!enabled) app.dock?.setBadge('');
+  }
+
   static notifyGoalReminder(goalTitle: string, handlers: { onDone: () => void; onSnooze: () => void; onSkip: () => void; onOpenToday: () => void }): void {
+    if (this.badgeEnabled) app.dock?.setBadge('•');
     if (!Notification.isSupported()) return;
     const notification = new Notification({
       title: 'A small step, when you are ready',

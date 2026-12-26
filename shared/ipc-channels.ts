@@ -36,6 +36,7 @@ export const IPC_CHANNELS = {
   DATA_PREVIEW_IMPORT: 'beacon:data:preview-import',
   DATA_IMPORT_JSON: 'beacon:data:import-json',
   DATA_EXPORT_CSV: 'beacon:data:export-csv',
+  DATA_RESET_ALL: 'beacon:data:reset-all',
   APPLE_CALENDAR_TODAY: 'beacon:apple:calendar-today',
   APPLE_OPEN_CALENDAR_SETTINGS: 'beacon:apple:open-calendar-settings',
   APPLE_REMINDERS_LIST: 'beacon:apple:reminders-list',
@@ -44,9 +45,14 @@ export const IPC_CHANNELS = {
   // Unified Calendar (Apple + Google merged)
   CALENDAR_GET_EVENTS: 'beacon:calendar:get-events',
   CALENDAR_GET_CALENDARS: 'beacon:calendar:get-calendars',
+  CALENDAR_CREATE_EVENT: 'beacon:calendar:create-event',
+  CALENDAR_DELETE_EVENT: 'beacon:calendar:delete-event',
+  CALENDAR_OPEN_SYSTEM: 'beacon:calendar:open-system',
   CALENDAR_GOOGLE_AUTH_START: 'beacon:calendar:google-auth-start',
   CALENDAR_GOOGLE_AUTH_STATUS: 'beacon:calendar:google-auth-status',
   CALENDAR_GOOGLE_DISCONNECT: 'beacon:calendar:google-disconnect',
+  CALENDAR_GOOGLE_GET_CONFIG: 'beacon:calendar:google-get-config',
+  CALENDAR_GOOGLE_SET_CONFIG: 'beacon:calendar:google-set-config',
 
   // App System
   APP_OPEN_AT_LOGIN_SET: 'beacon:app:set-login-item',

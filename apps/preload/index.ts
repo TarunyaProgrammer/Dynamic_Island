@@ -51,6 +51,7 @@ const api: BeaconApi = {
     exportCsv: (kind: 'goals' | 'progress') => ipcRenderer.invoke(IPC_CHANNELS.DATA_EXPORT_CSV, kind),
     previewImport: () => ipcRenderer.invoke(IPC_CHANNELS.DATA_PREVIEW_IMPORT),
     importJson: (filePath: string) => ipcRenderer.invoke(IPC_CHANNELS.DATA_IMPORT_JSON, filePath),
+    resetAllData: () => ipcRenderer.invoke(IPC_CHANNELS.DATA_RESET_ALL),
   },
   apple: {
     calendarToday: () => ipcRenderer.invoke(IPC_CHANNELS.APPLE_CALENDAR_TODAY),
@@ -127,10 +128,17 @@ const api: BeaconApi = {
     getEvents: (startIso: string, endIso: string) =>
       ipcRenderer.invoke(IPC_CHANNELS.CALENDAR_GET_EVENTS, startIso, endIso),
     getCalendars: () => ipcRenderer.invoke(IPC_CHANNELS.CALENDAR_GET_CALENDARS),
+    createEvent: (params: { calendar?: string; title: string; start: string; end: string; isAllDay?: boolean; location?: string; notes?: string }) =>
+      ipcRenderer.invoke(IPC_CHANNELS.CALENDAR_CREATE_EVENT, params),
+    deleteEvent: (id: string) => ipcRenderer.invoke(IPC_CHANNELS.CALENDAR_DELETE_EVENT, id),
+    openSystemCalendar: () => ipcRenderer.invoke(IPC_CHANNELS.CALENDAR_OPEN_SYSTEM),
     googleAuth: {
       start: () => ipcRenderer.invoke(IPC_CHANNELS.CALENDAR_GOOGLE_AUTH_START),
       status: () => ipcRenderer.invoke(IPC_CHANNELS.CALENDAR_GOOGLE_AUTH_STATUS),
       disconnect: () => ipcRenderer.invoke(IPC_CHANNELS.CALENDAR_GOOGLE_DISCONNECT),
+      getConfig: () => ipcRenderer.invoke(IPC_CHANNELS.CALENDAR_GOOGLE_GET_CONFIG),
+      setConfig: (config: { clientId: string; clientSecret?: string }) =>
+        ipcRenderer.invoke(IPC_CHANNELS.CALENDAR_GOOGLE_SET_CONFIG, config),
     },
   },
 

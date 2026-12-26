@@ -2,7 +2,7 @@
 // Handles: Apple Calendar + Google Calendar merged event fetch, Google OAuth flow,
 // and open-at-login / app-level system settings.
 
-import { BrowserWindow, app, ipcMain } from '@electron-bridge';
+import { BrowserWindow, app, ipcMain, shell } from '@electron-bridge';
 import { IPC_CHANNELS } from '@shared/ipc-channels';
 import { CalendarEvent, GoogleCalendarInfo, GoogleOAuthStatus } from '@shared/types';
 import { SettingsRepository } from '@database/repository/settings-repository';
@@ -58,6 +58,11 @@ export function registerCalendarHandlers(
           end: e.end,
           calendar: e.calendar,
           source: 'apple' as const,
+          isAllDay: e.isAllDay ?? false,
+          location: e.location,
+          notes: e.notes,
+          url: e.url,
+          color: e.color,
         } satisfies CalendarEvent)),
       ),
 
@@ -79,13 +84,42 @@ export function registerCalendarHandlers(
     return events.sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
   });
 
-  // ─── Google Calendar list ────────────────────────────────────────────────
+  // ─── Unified calendar list (Apple + Google) ────────────────────────────
 
-  ipcMain.handle(IPC_CHANNELS.CALENDAR_GET_CALENDARS, async (): Promise<GoogleCalendarInfo[]> => {
+  ipcMain.handle(IPC_CHANNELS.CALENDAR_GET_CALENDARS, async () => {
     const settings = settingsRepo.getSettings();
-    if (!settings.googleCalendarConnected) return [];
-    return googleCalendar.getCalendars();
+    const [appleCals, googleCals] = await Promise.allSettled([
+      appleCalendar.calendars(),
+      settings.googleCalendarConnected ? googleCalendar.getCalendars() : Promise.resolve([] as GoogleCalendarInfo[]),
+    ]);
+    const result: Array<{ id: string; name: string; color?: string; source: string; isSubscribed?: boolean }> = [];
+    if (appleCals.status === 'fulfilled') {
+      for (const c of appleCals.value) result.push({ id: c.id, name: c.title, color: c.color, source: 'apple', isSubscribed: c.isSubscribed });
+    }
+    if (googleCals.status === 'fulfilled') {
+      for (const c of googleCals.value) result.push({ id: c.id, name: c.name, color: c.color, source: 'google' });
+    }
+    return result;
   });
+
+  // ─── Create / Delete Events ──────────────────────────────────────────────
+
+  ipcMain.handle(IPC_CHANNELS.CALENDAR_CREATE_EVENT, async (_evt, params: {
+    calendar?: string; title: string; start: string; end: string;
+    isAllDay?: boolean; location?: string; notes?: string;
+  }) => appleCalendar.createEvent(params));
+
+  ipcMain.handle(IPC_CHANNELS.CALENDAR_DELETE_EVENT, async (_evt, id: string) => {
+    const rawId = id.startsWith('apple:') ? id.slice(6) : id;
+    return appleCalendar.deleteEvent(rawId);
+  });
+
+  ipcMain.handle(IPC_CHANNELS.CALENDAR_OPEN_SYSTEM, async () => {
+    const error = await shell.openPath('/System/Applications/Calendar.app');
+    if (error) throw new Error(error);
+    return { success: true };
+  });
+
 
   // ─── Google OAuth ────────────────────────────────────────────────────────
 
@@ -110,6 +144,18 @@ export function registerCalendarHandlers(
     return { success: true };
   });
 
+  ipcMain.handle(IPC_CHANNELS.CALENDAR_GOOGLE_GET_CONFIG, () => {
+    return googleCalendar.getConfig();
+  });
+
+  ipcMain.handle(
+    IPC_CHANNELS.CALENDAR_GOOGLE_SET_CONFIG,
+    (_evt, config: { clientId: string; clientSecret?: string }) => {
+      googleCalendar.setConfig(config.clientId, config.clientSecret);
+      return googleCalendar.getConfig();
+    },
+  );
+
   // ─── App system handlers ─────────────────────────────────────────────────
 
   ipcMain.handle(IPC_CHANNELS.APP_OPEN_AT_LOGIN_SET, (_evt, openAtLogin: boolean) => {
@@ -124,7 +170,6 @@ export function registerCalendarHandlers(
   });
 
   ipcMain.handle(IPC_CHANNELS.APP_CHECK_FOR_UPDATE, () => {
-    // Stub — wire Sparkle / electron-updater here in a future update pass
-    return { updateAvailable: false, currentVersion: app.getVersion() };
+    return { configured: false, message: 'Updates are not configured for this build.' };
   });
 }

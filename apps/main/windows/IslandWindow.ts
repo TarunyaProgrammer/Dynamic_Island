@@ -14,6 +14,7 @@ import {
   islandNativePolicyFor,
 } from './islandWindowLayout';
 import type { IslandVisualState } from './islandWindowLayout';
+import type { AppSettings } from '@shared/types';
 
 export class IslandWindowController {
   private windows = new Map<number, BrowserWindow>();
@@ -22,6 +23,11 @@ export class IslandWindowController {
   private screenListenersAttached = false;
   private preloadPath: string = '';
   private rendererUrl?: string;
+  private settings: Pick<AppSettings, 'islandPosition' | 'islandOpacity' | 'showInAllSpaces'> = {
+    islandPosition: 'notch',
+    islandOpacity: 1,
+    showInAllSpaces: true,
+  };
 
   // Window canvas dimensions
   public static readonly COLLAPSED_W = COLLAPSED_ISLAND_SIZE.width;
@@ -54,7 +60,7 @@ export class IslandWindowController {
 
   private createWindowForDisplay(display: Display): BrowserWindow {
     const state = this.stateFor(display.id);
-    const bounds = islandBoundsFor(display.bounds, state);
+    const bounds = islandBoundsFor(display.bounds, state, this.settings.islandPosition);
 
     const win = new BrowserWindow({
       ...bounds,
@@ -79,7 +85,8 @@ export class IslandWindowController {
       },
     });
 
-    win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+    win.setVisibleOnAllWorkspaces(this.settings.showInAllSpaces, { visibleOnFullScreen: this.settings.showInAllSpaces });
+    win.setOpacity(this.settings.islandOpacity ?? 1);
     // 'pop-up-menu' level: floats above full-screen apps and status bar while remaining fully interactive
     win.setAlwaysOnTop(true, 'pop-up-menu');
     this.applyNativePolicy(win, state);
@@ -168,7 +175,22 @@ export class IslandWindowController {
   }
 
   private setBoundsForState(display: Display, win: BrowserWindow, state: IslandVisualState): void {
-    win.setBounds(islandBoundsFor(display.bounds, state), false);
+    win.setBounds(islandBoundsFor(display.bounds, state, this.settings.islandPosition), false);
+  }
+
+  applySettings(settings: AppSettings): void {
+    this.settings = {
+      islandPosition: settings.islandPosition,
+      islandOpacity: settings.islandOpacity ?? 1,
+      showInAllSpaces: settings.showInAllSpaces,
+    };
+    for (const [displayId, win] of this.windows) {
+      if (win.isDestroyed()) continue;
+      win.setOpacity(this.settings.islandOpacity ?? 1);
+      win.setVisibleOnAllWorkspaces(this.settings.showInAllSpaces, { visibleOnFullScreen: this.settings.showInAllSpaces });
+      const display = screen.getAllDisplays().find((item) => item.id === displayId);
+      if (display) this.setBoundsForState(display, win, this.stateFor(displayId));
+    }
   }
 
   /**

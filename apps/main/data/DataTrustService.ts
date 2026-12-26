@@ -57,6 +57,15 @@ export class DataTrustService {
     })();
   }
 
+  resetAllData(): { backupPath: string } {
+    const backupPath = this.createBackup();
+    this.db.transaction(() => {
+      for (const table of [...TABLES].reverse()) this.db.prepare(`DELETE FROM ${table}`).run();
+      this.db.prepare('DELETE FROM credentials').run();
+    })();
+    return { backupPath };
+  }
+
   private columns(table: ExportTable): Set<string> { return new Set((this.db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map((column) => column.name)); }
 }
 
