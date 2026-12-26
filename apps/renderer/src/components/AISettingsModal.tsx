@@ -1,6 +1,6 @@
 // apps/renderer/src/components/AISettingsModal.tsx - Luxury Apple HIG AI Settings Modal
 import React, { useState, useEffect } from 'react';
-import { Sparkles, Key, CheckCircle2, AlertCircle, Loader2, ChevronDown, ChevronRight, X, ExternalLink } from 'lucide-react';
+import { Sparkles, Key, CheckCircle2, AlertCircle, Loader2, ChevronDown, ChevronRight, X, ExternalLink, Lock, Check } from 'lucide-react';
 import { AIConfigSummary, AIProviderId, ConnectionResult, IntelligenceProfile } from '@core/ai/types';
 
 interface AISettingsModalProps {
@@ -262,8 +262,8 @@ export const AISettingsModal: React.FC<AISettingsModalProps> = ({ isOpen, onClos
                         {p.name}
                       </span>
                       {isConfigured && (
-                        <span style={{ fontSize: '9px', fontWeight: 700, color: '#34d399', display: 'flex', alignItems: 'center', gap: '2px' }}>
-                          ✓
+                        <span style={{ color: '#34d399', display: 'flex', alignItems: 'center' }}>
+                          <Check size={12} strokeWidth={2.5} />
                         </span>
                       )}
                     </div>
@@ -373,8 +373,9 @@ export const AISettingsModal: React.FC<AISettingsModalProps> = ({ isOpen, onClos
               </div>
             )}
 
-            <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
-              🔒 Hardware-encrypted via macOS Keychain (`safeStorage`). Never sent in plaintext.
+            <span style={{ fontSize: '10px', color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+              <Lock size={10} />
+              <span>Hardware-encrypted via macOS Keychain (<code>safeStorage</code>). Never sent in plaintext.</span>
             </span>
           </div>
 

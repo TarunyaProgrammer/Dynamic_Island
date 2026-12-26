@@ -20,8 +20,6 @@ interface BeaconCompanionChatModalProps {
   onOpenSettings?: () => void;
 }
 
-const SPIRIT_EMOTES = ['✨', '🔥', '✦', '🌱', '💡', '🚀', '⚡', '🎉'];
-
 const QUICK_ACTIONS = [
   {
     category: 'Focus',
@@ -141,7 +139,7 @@ const StreamingBubbleText: React.FC<{
           {word}{idx < displayedWords.length - 1 ? ' ' : ''}
         </span>
       ))}
-      {isTyping && <span className="spirit-cursor">✦</span>}
+      {isTyping && <span className="spirit-cursor">|</span>}
     </span>
   );
 };
@@ -155,7 +153,7 @@ export const BeaconCompanionChatModal: React.FC<BeaconCompanionChatModalProps> =
     {
       id: 'welcome',
       sender: 'companion',
-      text: 'Hey there! I’m Beacon Spirit. I live right here in your Dynamic Island to keep your deep work burning bright. What are we conquering today? Tap a quick spell below or speak your mind! ✦',
+      text: 'Hey there! I’m Beacon Spirit. I live right here in your Dynamic Island to keep your deep work on track. What are we conquering today? Select a quick prompt below or type your request.',
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       isStreaming: false,
     },
@@ -163,8 +161,8 @@ export const BeaconCompanionChatModal: React.FC<BeaconCompanionChatModalProps> =
   const [inputValue, setInputValue] = useState('');
   const [isThinking, setIsThinking] = useState(false);
   const [companionMood, setCompanionMood] = useState<CompanionState>('smiling');
+  const [showSparklePop, setShowSparklePop] = useState(false);
   const [providerName, setProviderName] = useState<string>('AI Brain');
-  const [floatingEmote, setFloatingEmote] = useState<string | null>(null);
   const [filterCategory, setFilterCategory] = useState<string>('All');
   const [streamFinishedIds, setStreamFinishedIds] = useState<Set<string>>(new Set(['welcome']));
   const chatScrollRef = useRef<HTMLDivElement>(null);
@@ -201,12 +199,11 @@ export const BeaconCompanionChatModal: React.FC<BeaconCompanionChatModalProps> =
 
   const handleSpiritPet = () => {
     soundEffects.playMilestonePop();
-    const randomEmote = SPIRIT_EMOTES[Math.floor(Math.random() * SPIRIT_EMOTES.length)];
-    setFloatingEmote(randomEmote);
+    setShowSparklePop(true);
     setCompanionMood('celebrating');
 
     setTimeout(() => {
-      setFloatingEmote(null);
+      setShowSparklePop(false);
       setCompanionMood('smiling');
     }, 900);
   };
@@ -217,7 +214,7 @@ export const BeaconCompanionChatModal: React.FC<BeaconCompanionChatModalProps> =
       {
         id: `fresh-${Date.now()}`,
         sender: 'companion',
-        text: 'Clean slate! What should we tackle next? ✦',
+        text: 'Clean slate. What should we tackle next?',
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         isStreaming: true,
       },
@@ -259,7 +256,7 @@ export const BeaconCompanionChatModal: React.FC<BeaconCompanionChatModalProps> =
       const companionMsg: Message = {
         id: `companion-${Date.now()}`,
         sender: 'companion',
-        text: res.reply || 'On it! Updated your goals. ✦',
+        text: res.reply || 'On it. Updated your goals.',
         actionsTaken: res.actionsTaken,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         isStreaming: true,
@@ -359,23 +356,23 @@ export const BeaconCompanionChatModal: React.FC<BeaconCompanionChatModalProps> =
                 justifyContent: 'center',
                 padding: '2px',
               }}
-              title="Pet the spirit! ✨"
+              title="Interact with Spirit"
             >
               <BeaconCompanion state={isThinking ? 'thinking' : companionMood} size="compact" interactive={false} />
 
-              {/* Floating Emote on Click */}
-              {floatingEmote && (
+              {/* Floating Sparkle on Click */}
+              {showSparklePop && (
                 <span
                   style={{
                     position: 'absolute',
                     top: '-12px',
                     right: '-8px',
-                    fontSize: '16px',
                     animation: 'spiritEmotePop 0.6s var(--ease-out) forwards',
                     pointerEvents: 'none',
+                    color: '#D97706',
                   }}
                 >
-                  {floatingEmote}
+                  <Sparkles size={16} />
                 </span>
               )}
             </div>
@@ -396,15 +393,15 @@ export const BeaconCompanionChatModal: React.FC<BeaconCompanionChatModalProps> =
                     border: '1px solid rgba(255, 255, 255, 0.15)',
                   }}
                 >
-                  ✦ {providerName}
+                  {providerName}
                 </span>
               </div>
               <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
                 {isThinking
-                  ? 'Brewing action plan... 🔮'
+                  ? 'Brewing action plan...'
                   : inputValue.trim()
-                  ? 'Listening intently... 💭'
-                  : 'Ready to crush goals ✨'}
+                  ? 'Listening intently...'
+                  : 'Ready to assist'}
               </span>
             </div>
           </div>

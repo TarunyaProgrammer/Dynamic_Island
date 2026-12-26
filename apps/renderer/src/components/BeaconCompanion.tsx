@@ -74,11 +74,11 @@ function useCompanionBlink(enabled: boolean): boolean {
 }
 
 const TICKLE_QUOTES = [
-  'Stop! Stop! haa haa 😄',
-  'Hehe! That tickles! ✨',
-  'Ahaha, okay okay! ✦',
-  'Stop it! haa haa! 😆',
-  'Hehe! Tickle monster! 💛',
+  'Standing by.',
+  'Ready when you are.',
+  'Active and tracking.',
+  'Focus rhythm steady.',
+  'Beacon online.',
 ];
 
 export const BeaconCompanion: React.FC<BeaconCompanionProps> = ({
@@ -110,8 +110,8 @@ export const BeaconCompanion: React.FC<BeaconCompanionProps> = ({
 
     // First smile on approach
     setInternalState('smiling');
-    setInternalMessage('Hi there! ✨');
-    onInteract?.('smiling', 'Hi there! ✨');
+    setInternalMessage('Beacon active');
+    onInteract?.('smiling', 'Beacon active');
 
     // If hover continues for >320ms, it starts to giggle/tickle!
     hoverTimerRef.current = setTimeout(() => {
@@ -158,8 +158,8 @@ export const BeaconCompanion: React.FC<BeaconCompanionProps> = ({
     e.stopPropagation();
     soundEffects.playMilestonePop();
     setInternalState('celebrating');
-    setInternalMessage('Yay! ✦');
-    onInteract?.('celebrating', 'Yay! ✦');
+    setInternalMessage('Goal updated');
+    onInteract?.('celebrating', 'Goal updated');
     onClick?.(e);
 
     setTimeout(() => {

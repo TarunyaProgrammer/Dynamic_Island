@@ -134,7 +134,7 @@ export const SolarHorizonGraph: React.FC<SolarHorizonGraphProps> = ({
             gap: '5px',
           }}
         >
-          <span style={{ color: '#ffffff' }}>✦ {activeSession.timeLabel}</span>
+          <span style={{ color: '#ffffff', fontWeight: 600 }}>{activeSession.timeLabel}</span>
           <span style={{ color: 'rgba(255, 255, 255, 0.65)' }}>·</span>
           <span>{activeSession.sessionTitle}</span>
           <span style={{ color: 'rgba(255, 255, 255, 0.7)' }}>({activeSession.durationMins}m)</span>

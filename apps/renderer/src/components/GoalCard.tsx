@@ -5,7 +5,7 @@ import { GoalProgressRing } from './GoalProgressRing';
 import { QuickIncrementButton } from './QuickIncrementButton';
 import { MilestoneList } from './MilestoneList';
 import { useDesktopOverlay } from '../hooks/useDesktopOverlay';
-import { CheckCircle, ChevronDown, ChevronUp, MoreHorizontal, Archive, Trash2, Edit3, Calendar, Timer, Zap, Sparkles, Check, Plus } from 'lucide-react';
+import { CheckCircle, ChevronDown, ChevronUp, MoreHorizontal, Archive, Trash2, Edit3, Calendar, Timer, Zap, Sparkles, Check, Plus, TrendingUp } from 'lucide-react';
 
 interface GoalCardProps {
   goal: Goal;
@@ -208,9 +208,13 @@ export const GoalCard: React.FC<GoalCardProps> = ({
                     border: '1px solid rgba(255, 255, 255, 0.12)',
                     letterSpacing: '0.04em',
                     textTransform: 'uppercase',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '3px',
                   }}
                 >
-                  ✦ Surging
+                  <TrendingUp size={10} />
+                  <span>Surging</span>
                 </span>
               )}
 

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { TrendingUp } from 'lucide-react';
 
 export interface DayActivity {
   dayLabel: string;
@@ -44,7 +45,7 @@ export const MomentumRhythmBar: React.FC<{ days?: DayActivity[]; hideHeader?: bo
               textTransform: 'uppercase',
             }}
           >
-            <span>✦</span>
+            <TrendingUp size={11} color="rgba(255, 255, 255, 0.9)" />
             <span>Momentum Surge</span>
           </div>
           <span style={{ fontSize: '11px', fontWeight: 600, color: '#ffffff' }}>

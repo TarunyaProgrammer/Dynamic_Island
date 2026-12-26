@@ -138,7 +138,7 @@ export const WeeklyReviewView: React.FC<{ onPlanAction: () => void }> = ({ onPla
             Strongest: <strong style={{ color: 'var(--text-primary)' }}>{strongest?.goalName ?? 'Steady pace'}</strong>
           </div>
           <div style={{ marginTop: 4, fontSize: 11, color: '#34d399', fontWeight: 600 }}>
-            {strongest?.trajectory ?? '✦ Active trajectory'}
+            {strongest?.trajectory ?? 'Active trajectory'}
           </div>
         </div>
       </div>

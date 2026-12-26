@@ -201,7 +201,7 @@ export class FocusSessionManager {
           id: `beacon-focus-done-${Date.now()}`,
           type: 'focus',
           priority: 'critical',
-          title: 'Focus Sprint Complete! 🎉',
+          title: 'Focus Sprint Complete',
           subtitle: `Logged +${totalMins}m to ${goalName || 'Focus Sprint'}`,
           progressFraction: 1,
           timestamp: new Date().toISOString(),

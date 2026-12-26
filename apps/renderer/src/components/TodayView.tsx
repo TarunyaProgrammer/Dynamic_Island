@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   Play, Check, MoreHorizontal, Plus, ChevronDown, Clock3,
   Calendar as CalendarIcon, RefreshCw, AlertCircle, Zap,
-  SkipForward, Flame, Target, Timer, TrendingUp, Sun,
+  SkipForward, Flame, Target, Timer, TrendingUp, Sun, CheckCircle2,
 } from 'lucide-react';
 import {
   CalendarContextEvent, ExternalReminder, Goal, GoalAction,
@@ -656,8 +656,15 @@ const CalendarPanel: React.FC<{
         </div>
       </div>
     ) : events.length === 0 ? (
-      <div style={{ fontSize: '11px', color: 'var(--text-muted)', padding: '4px 0' }}>
-        {allEvents?.length === 0 ? '✅ No events today — full focus day' : 'No upcoming events in the next 8 hours'}
+      <div style={{ fontSize: '11px', color: 'var(--text-muted)', padding: '4px 0', display: 'flex', alignItems: 'center', gap: '5px' }}>
+        {allEvents?.length === 0 ? (
+          <>
+            <CheckCircle2 size={12} color="#10B981" />
+            <span>No events today — full focus day</span>
+          </>
+        ) : (
+          <span>No upcoming events in the next 8 hours</span>
+        )}
       </div>
     ) : (
       <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>

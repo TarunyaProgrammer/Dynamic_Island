@@ -492,7 +492,7 @@ export const GoalEditorModal: React.FC<GoalEditorModalProps> = ({
                     style={{ fontSize: '11px', color: '#a1a1aa', padding: '0 4px', cursor: 'pointer' }}
                     title="Clear deadline"
                   >
-                    ✕
+                    <X size={11} style={{ display: 'inline-block', verticalAlign: 'middle' }} />
                   </span>
                 )}
               </button>
@@ -815,7 +815,7 @@ export const GoalEditorModal: React.FC<GoalEditorModalProps> = ({
                 </div>
 
                 <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
-                  ✦ Adjust your streak count to match habits you started before Beacon or restore an accidental lapse.
+                  Adjust your streak count to match habits you started before Beacon or restore an accidental lapse.
                 </span>
               </div>
             )}
