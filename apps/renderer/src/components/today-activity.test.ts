@@ -15,9 +15,9 @@ const event = (id: string, timestamp: string): ProgressEvent => ({
 describe('recentProgressEvents', () => {
   it('shows the newest activity first without mutating the shared history', () => {
     const history = [
-      event('oldest', '2026-09-09T08:00:00.000Z'),
-      event('newest', '2026-09-11T08:00:00.000Z'),
-      event('middle', '2026-09-10T08:00:00.000Z'),
+      event('oldest', '2026-09-09T08:00:00.000'),
+      event('newest', '2026-09-11T08:00:00.000'),
+      event('middle', '2026-09-10T08:00:00.000'),
     ];
 
     expect(recentProgressEvents(history, 2).map(({ id }) => id)).toEqual(['newest', 'middle']);
@@ -26,7 +26,7 @@ describe('recentProgressEvents', () => {
 
   it('recognizes local-day history without treating earlier activity as today', () => {
     const today = new Date(2026, 8, 11, 12);
-    expect(hasProgressToday([event('yesterday', '2026-09-10T12:00:00.000Z')], today)).toBe(false);
-    expect(hasProgressToday([event('today', '2026-09-11T12:00:00.000Z')], today)).toBe(true);
+    expect(hasProgressToday([event('yesterday', '2026-09-10T12:00:00.000')], today)).toBe(false);
+    expect(hasProgressToday([event('today', '2026-09-11T12:00:00.000')], today)).toBe(true);
   });
 });

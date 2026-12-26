@@ -169,6 +169,8 @@ class BeaconApp {
 }
 
 let beaconApp: BeaconApp | null = null;
+// Links that launched the app arrive before it is ready; hold them until then.
+const pendingDeepLinks: string[] = [];
 
 app.on('before-quit', () => {
   (app as any).isQuitting = true;
@@ -180,7 +182,11 @@ app.on('second-instance', (_event, commandLine) => {
   else beaconApp?.showMainWindow();
 });
 
-app.on('open-url', (event, url) => { event.preventDefault(); beaconApp?.handleDeepLink(url); });
+app.on('open-url', (event, url) => {
+  event.preventDefault();
+  if (beaconApp) beaconApp.handleDeepLink(url);
+  else pendingDeepLinks.push(url);
+});
 
 app.whenReady().then(async () => {
   // ─── Security: Content Security Policy ──────────────────────────────────────
@@ -259,6 +265,7 @@ app.whenReady().then(async () => {
 
   beaconApp = new BeaconApp();
   await beaconApp.start();
+  for (const url of pendingDeepLinks.splice(0)) beaconApp.handleDeepLink(url);
 
   app.on('activate', () => {
     beaconApp?.showMainWindow();

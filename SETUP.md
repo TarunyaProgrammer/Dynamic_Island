@@ -5,7 +5,7 @@ This guide gets Beacon running from source on macOS. Beacon is an Electron deskt
 ## Requirements
 
 - macOS 13 or later
-- Node.js 22 or later
+- Node.js 22.12 or later
 - npm 10 or later
 - Full Xcode installed and selected. `npm run dev` compiles a Swift EventKit helper on macOS; the Xcode Command Line Tools alone are not enough for that step.
 
@@ -34,7 +34,7 @@ npm install
 npm run dev
 ```
 
-The first dependency install may take a while because `better-sqlite3` has native components. Keep the terminal open while the app is running. Stop the development process with `Ctrl+C`.
+The first run downloads Electron, which can take a while. Keep the terminal open while the app is running. Stop the development process with `Ctrl+C`.
 
 If you plan to submit changes, fork the repository on GitHub first and clone your fork instead. See [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution flow.
 
@@ -61,7 +61,7 @@ The web app has its own `package.json`; desktop root commands do not start it.
 ## Troubleshooting
 
 - **EventKit helper build fails or says Xcode is required:** Install full Xcode, open it once to accept its license/components, then run `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer` and retry `npm run dev`.
-- **Native SQLite install fails:** Confirm Node.js 22 is active and that Xcode command line build tools are available. Remove `node_modules` and run `npm install` again if an earlier install was interrupted.
+- **Native SQLite fails to load:** Confirm Node.js 22.12 or later is active. Remove `node_modules` and run `npm install` again if an earlier install was interrupted.
 - **The app window does not open:** Check the terminal for the first error, stop the process, then retry `npm run dev`. Include the error text and macOS version when asking for help; remove any private paths or data first.
 - **A command is unclear or your setup differs:** Ask in [GitHub Discussions](https://github.com/TarunyaProgrammer/Dynamic_Island/discussions). New contributors are welcome to ask before changing code.
 

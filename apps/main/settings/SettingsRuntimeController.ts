@@ -6,7 +6,7 @@ import { NotificationService } from '../notifications/NotificationService';
 
 export interface NativeSettingsAdapter {
   getLoginItemSettings(): { openAtLogin: boolean; wasOpenedAtLogin: boolean };
-  setLoginItemSettings(settings: { openAtLogin: boolean; openAsHidden: boolean }): void;
+  setLoginItemSettings(settings: { openAtLogin: boolean }): void;
 }
 
 /** Applies persisted preferences to the native process before reporting them to renderers. */
@@ -20,7 +20,7 @@ export class SettingsRuntimeController {
 
   initialize(): AppSettings {
     if (this.native && !this.repository.hasStoredSetting('launchAtLogin')) {
-      this.native.setLoginItemSettings({ openAtLogin: true, openAsHidden: true });
+      this.native.setLoginItemSettings({ openAtLogin: true });
     }
     const settings = this.getSettings();
     this.island.applySettings(settings);
@@ -43,7 +43,7 @@ export class SettingsRuntimeController {
       throw new Error('That global shortcut is unavailable. Choose another combination.');
     }
     if (typeof partial.launchAtLogin === 'boolean' && this.native) {
-      this.native.setLoginItemSettings({ openAtLogin: partial.launchAtLogin, openAsHidden: true });
+      this.native.setLoginItemSettings({ openAtLogin: partial.launchAtLogin });
       partial = { ...partial, launchAtLogin: this.native.getLoginItemSettings().openAtLogin };
     }
     const settings = this.repository.updateSettings(partial);

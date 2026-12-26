@@ -162,7 +162,6 @@ export function registerCalendarHandlers(
     if (process.platform === 'darwin') {
       app.setLoginItemSettings({
         openAtLogin,
-        openAsHidden: true, // start in menu bar, not as foreground window
       });
     }
     settingsRepo.updateSettings({ launchAtLogin: openAtLogin });

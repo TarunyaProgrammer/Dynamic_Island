@@ -27,13 +27,14 @@ jobs:
         run: npm test
 
       - name: Build & Package App
-        run: npm run package
+        run: npm run package -- --publish never
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
         with:
+          body_path: docs/releases/${{ github.ref_name }}.md
           files: |
             release/*.dmg
             release/*.zip

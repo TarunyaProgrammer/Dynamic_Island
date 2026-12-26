@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Required: V8 JIT compilation (Electron / Node.js JS engine) -->
+    <key>com.apple.security.cs.allow-jit</key>
+    <true/>
+
+    <!-- Required: explicit Calendar and Reminders automation after the user connects them -->
+    <key>com.apple.security.automation.apple-events</key>
+    <true/>
+
+    <!-- NOTE: com.apple.security.cs.debugger is intentionally REMOVED for production.
+         Allowing debugger attachment in a production release exposes process memory
+         to malicious tools and bypasses all runtime protections.
+
+         NOTE: com.apple.security.cs.allow-unsigned-executable-memory is intentionally
+         REMOVED. Electron 20+ no longer requires unsigned executable memory; V8 JIT
+         is covered by the allow-jit entitlement above. -->
+</dict>
+</plist>

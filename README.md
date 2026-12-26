@@ -10,7 +10,7 @@
   [![Version](https://img.shields.io/badge/version-1.1.0-orange)](https://github.com/TarunyaProgrammer/Dynamic_Island/releases)
   [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
   [![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=black)](https://react.dev)
-  [![Electron](https://img.shields.io/badge/Electron-34-47848f?logo=electron&logoColor=white)](https://www.electronjs.org)
+  [![Electron](https://img.shields.io/badge/Electron-45-47848f?logo=electron&logoColor=white)](https://www.electronjs.org)
   [![SQLite](https://img.shields.io/badge/SQLite-Local_First-003b57?logo=sqlite&logoColor=white)](https://sqlite.org)
   [![GitHub](https://img.shields.io/badge/Repository-TarunyaProgrammer%2FDynamic__Island-blue?logo=github)](https://github.com/TarunyaProgrammer/Dynamic_Island)
   [![CI](https://github.com/TarunyaProgrammer/Dynamic_Island/actions/workflows/ci.yml/badge.svg)](https://github.com/TarunyaProgrammer/Dynamic_Island/actions/workflows/ci.yml)
@@ -24,6 +24,35 @@
 **Beacon** is a fast, minimalist macOS goal and progress operating layer built on **Electron, TypeScript, React 19, Vite, and SQLite**.
 
 It eliminates the friction of traditional goal-tracking tools by embedding progress directly into your active workspace via the macOS menu bar, a Dynamic Island top overlay, and a global `⌘ + Shift + B` command palette.
+
+---
+
+## Install
+
+Requires macOS 13 or later. Download the file for your Mac from the [latest release](https://github.com/TarunyaProgrammer/Dynamic_Island/releases/latest):
+
+| Your Mac | File |
+|---|---|
+| Apple Silicon (M1 or newer) | `Beacon-<version>-arm64.dmg` |
+| Intel | `Beacon-<version>-x64.dmg` |
+
+Not sure which you have? Open the Apple menu → **About This Mac**. "Chip: Apple …" means Apple Silicon; "Processor: … Intel …" means Intel.
+
+Open the DMG and drag **Beacon** into **Applications**.
+
+### First launch
+
+Beacon is free and is not signed with a paid Apple Developer certificate, so macOS blocks it the first time:
+
+1. Open Beacon. When macOS says it could not verify the app, click **Done**.
+2. Open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to Beacon.
+3. Confirm with **Open Anyway**. You only need to do this once.
+
+If macOS does not offer that button, run this in Terminal:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Beacon.app
+```
 
 ---
 

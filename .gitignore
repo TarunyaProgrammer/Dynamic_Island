@@ -9,7 +9,9 @@ pnpm-debug.log*
 dist/
 dist-electron/
 release/
-build/
+build/*
+!build/entitlements.mac.plist
+!build/entitlements.mac.inherit.plist
 out/
 
 # SQLite Local Databases

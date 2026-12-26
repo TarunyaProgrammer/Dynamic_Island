@@ -15,8 +15,7 @@
     "test:watch": "vitest",
     "build:eventkit": "node scripts/build-eventkit-helper.js",
     "package": "npm run build && npm run build:eventkit && electron-builder",
-    "package:dir": "npm run build && npm run build:eventkit && electron-builder --dir",
-    "postinstall": "node scripts/ensure-better-sqlite3.js"
+    "package:dir": "npm run build && npm run build:eventkit && electron-builder --dir"
   },
   "keywords": [
     "macos",
@@ -29,7 +28,7 @@
   "author": "Tarunya K <https://github.com/TarunyaProgrammer>",
   "license": "MIT",
   "dependencies": {
-    "better-sqlite3": "^11.8.1",
+    "better-sqlite3": "^13.2.0",
     "lucide-react": "^1.16.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
@@ -40,14 +39,14 @@
     "@types/react": "^19.0.8",
     "@types/react-dom": "^19.0.3",
     "@vitejs/plugin-react": "^4.3.4",
-    "electron": "^39.8.10",
-    "electron-builder": "^25.1.8",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
     "rimraf": "^6.0.1",
     "typescript": "^5.7.3",
     "vite": "^6.1.0",
     "vite-plugin-electron": "^1.2.0",
     "vite-plugin-electron-renderer": "^0.14.6",
-    "vitest": "^3.0.5"
+    "vitest": "^5.1.2"
   },
   "build": {
     "appId": "com.beacon.beacon",
@@ -76,7 +75,9 @@
     "files": [
       "dist/**/*",
       "dist-electron/**/*",
-      "node_modules/better-sqlite3/**/*"
+      "node_modules/better-sqlite3/**/*",
+      "!node_modules/better-sqlite3/{deps,src,build}/**/*",
+      "!node_modules/better-sqlite3/prebuilds/{linux,linuxmusl,win32}-*"
     ],
     "mac": {
       "icon": "assets/icon.icns",
@@ -109,6 +110,20 @@
         "NSCalendarsFullAccessUsageDescription": "Beacon reads the day’s calendar context only after you ask it to.",
         "NSRemindersFullAccessUsageDescription": "Beacon lists Reminders only when you choose to import one into a goal."
       }
-    }
+    },
+    "artifactName": "${productName}-${version}-${arch}.${ext}",
+    "afterPack": "scripts/adhoc-sign.js",
+    "protocols": [
+      {
+        "name": "Beacon",
+        "schemes": [
+          "beacon"
+        ]
+      }
+    ],
+    "npmRebuild": false
+  },
+  "engines": {
+    "node": ">=22.12.0"
   }
 }

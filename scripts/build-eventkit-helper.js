@@ -13,22 +13,32 @@ fs.rmSync(helperBundle, { recursive: true, force: true });
 fs.mkdirSync(executableDir, { recursive: true });
 fs.copyFileSync(infoPlist, path.join(contentsDir, 'Info.plist'));
 const developerDirectory = execFileSync('xcode-select', ['-p'], { encoding: 'utf8' }).trim();
-if (!developerDirectory.endsWith('/Xcode.app/Contents/Developer')) {
+if (!/\/Xcode[^/]*\.app\/Contents\/Developer$/.test(developerDirectory)) {
   throw new Error('Beacon EventKit packaging requires full Xcode. Install a matching Xcode release, then run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer');
 }
 const moduleCache = path.join(root, 'build', '.swift-module-cache');
 fs.mkdirSync(moduleCache, { recursive: true });
-execFileSync('xcrun', [
-  'swiftc', '-O', '-suppress-warnings',
-  path.join(root, 'apps/main/integrations/apple/BeaconEventKitHelper.swift'), '-o', output,
-], {
-  stdio: 'inherit',
-  env: {
-    ...process.env,
+// Build for Apple Silicon and Intel, then merge into one universal binary so
+// both packaged architectures ship a helper that runs.
+const slices = ['arm64', 'x86_64'].map((arch) => {
+  const slice = path.join(root, 'build', `BeaconEventKitHelper-${arch}`);
+  execFileSync('xcrun', [
+    'swiftc', '-O', '-suppress-warnings',
     // Keep the helper compatible with Beacon's pre-macOS-14 installs while
     // selecting the modern EventKit permission APIs at runtime on newer macOS.
-    MACOSX_DEPLOYMENT_TARGET: '13.0',
-    CLANG_MODULE_CACHE_PATH: moduleCache,
-    SWIFT_MODULE_CACHE_PATH: moduleCache,
-  },
+    '-target', `${arch}-apple-macos13.0`,
+    path.join(root, 'apps/main/integrations/apple/BeaconEventKitHelper.swift'), '-o', slice,
+  ], {
+    stdio: 'inherit',
+    env: {
+      ...process.env,
+      CLANG_MODULE_CACHE_PATH: moduleCache,
+      SWIFT_MODULE_CACHE_PATH: moduleCache,
+    },
+  });
+  return slice;
 });
+execFileSync('xcrun', ['lipo', '-create', ...slices, '-output', output], { stdio: 'inherit' });
+for (const slice of slices) fs.rmSync(slice);
+// Ad-hoc signature; a real Developer ID signature replaces it when configured.
+execFileSync('codesign', ['--force', '--sign', '-', helperBundle], { stdio: 'inherit' });

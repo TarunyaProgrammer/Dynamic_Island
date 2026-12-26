@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Required: V8 JIT compilation inherited by helper processes -->
+    <key>com.apple.security.cs.allow-jit</key>
+    <true/>
+
+    <!-- Required: Apple Events automation inherited by helper processes -->
+    <key>com.apple.security.automation.apple-events</key>
+    <true/>
+
+    <!-- NOTE: cs.debugger and cs.allow-unsigned-executable-memory intentionally
+         omitted — neither is required for production. See entitlements.mac.plist. -->
+</dict>
+</plist>

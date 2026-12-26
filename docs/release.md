@@ -20,8 +20,10 @@ The [Release Workflow](.github/workflows/release.yml) automatically:
 1. Checks out the repository on `macos-latest`.
 2. Installs clean dependencies with `npm ci`.
 3. Runs the test suite (`npm test`).
-4. Builds and packages the Universal macOS `.dmg` and `.zip` binaries via `electron-builder`.
-5. Creates a GitHub Release with attached downloadable release assets.
+4. Builds and packages separate Apple Silicon (`arm64`) and Intel (`x64`) `.dmg` and `.zip` files via `electron-builder`.
+5. Creates a GitHub Release with the files attached, using `docs/releases/<tag>.md` as the description.
+
+Write `docs/releases/<tag>.md` before pushing the tag. Builds are ad-hoc signed, not notarized, so users must approve the app on first launch (see the README).
 
 ---
 

@@ -51,8 +51,7 @@ describe('SettingsRuntimeController', () => {
     const initial = firstRun.controller.initialize();
 
     expect(firstRun.native?.setLoginItemSettings).toHaveBeenCalledWith({
-      openAtLogin: true,
-      openAsHidden: true,
+      openAtLogin: true 
     });
     expect(initial.launchAtLogin).toBe(true);
     expect(firstRun.island.applySettings).toHaveBeenCalledWith(initial);
