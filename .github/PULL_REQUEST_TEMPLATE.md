@@ -2,15 +2,15 @@
 
 Describe what changed and why.
 
+New to Beacon? The local setup guide is [SETUP.md](../SETUP.md), and contribution notes are in [CONTRIBUTING.md](../CONTRIBUTING.md).
+
 Closes #
 
 ## Verification
 
-- [ ] I ran `npm test`.
-- [ ] I ran `npm run build`.
+- [ ] I ran relevant checks and noted anything I could not run.
 - [ ] I added or updated tests when behavior changed.
-- [ ] I added screenshots or a recording for visible UI changes.
-- [ ] I kept this pull request focused and removed unrelated changes.
+- [ ] I included screenshots or a recording for visible UI changes when practical.
 
 ## Notes for reviewers
 

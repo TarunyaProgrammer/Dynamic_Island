@@ -1,6 +1,4 @@
-Beacon
-Copyright 2026 Tarunya K (@TarunyaProgrammer). All Rights Reserved.
+Beacon is distributed under the MIT License. See LICENSE for the terms.
 
-This product bundles third-party open-source software packages.
-See THIRD_PARTY_NOTICES.md at the root of the source tree for the
-full attributions and license texts of every bundled dependency.
+This project bundles third-party open-source software. See
+THIRD_PARTY_NOTICES.md for dependency attributions and license texts.

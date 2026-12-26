@@ -1,7 +1,4 @@
-// Copyright (c) 2026 Tarunya K. All Rights Reserved.
-// Proprietary and confidential. Unauthorized use, copying, modification,
-// or distribution of this file, via any medium, is strictly prohibited.
-// See LICENSE in the root of this repository.
+// SPDX-License-Identifier: MIT
 
 import path from 'path';
 

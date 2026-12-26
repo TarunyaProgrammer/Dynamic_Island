@@ -16,6 +16,7 @@
   [![CI](https://github.com/TarunyaProgrammer/Dynamic_Island/actions/workflows/ci.yml/badge.svg)](https://github.com/TarunyaProgrammer/Dynamic_Island/actions/workflows/ci.yml)
   [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
   [![Contributions welcome](https://img.shields.io/badge/contributions-welcome-7C6CFF.svg)](CONTRIBUTING.md)
+  [![Social Winter of Code](https://img.shields.io/badge/SWOC-Social%20Winter%20of%20Code-F9A825)](CONTRIBUTING.md)
 </div>
 
 ---
@@ -53,33 +54,16 @@ It eliminates the friction of traditional goal-tracking tools by embedding progr
 
 ## Development & Quick Start
 
-Beacon is built for 100% terminal-driven development without requiring Xcode.
+Beacon is a macOS desktop app. The development command compiles its Apple EventKit helper, so macOS contributors need full Xcode installed and selected, as well as Node.js 22+ and npm 10+. See [SETUP.md](SETUP.md) for the complete setup guide and troubleshooting.
 
-### Prerequisites
-- Node.js 22+
-- npm 10+
-
-### Setup & Run
 ```bash
-# Clone the repository
 git clone https://github.com/TarunyaProgrammer/Dynamic_Island.git
 cd Dynamic_Island
-
-# Install dependencies
 npm install
-
-# Start development server with Vite hot reload
 npm run dev
-
-# Run unit test suite
-npm test
-
-# Build production bundle
-npm run build
-
-# Package standalone macOS .dmg & .zip
-npm run package
 ```
+
+Use the [copyable contributor prompts](prompts/README.md) if you want an AI coding assistant to guide you through setup or your first change.
 
 ---
 
@@ -97,13 +81,26 @@ Beacon
 └── shared/                      # Shared DTOs and IPC channel constants
 ```
 
+The codebase also includes `apps/web/`, a separate web app. Follow the existing package and app boundaries when making changes; the layout above summarizes the desktop app rather than every repository directory.
+
+## Project Goals
+
+These are the larger outcomes Beacon is working toward. They are direction, not a fixed promise or schedule; contributors can help refine them and propose better paths.
+
+1. **Make progress easy to notice and update.** Keep the core loop quick, calm, and useful across Beacon’s desktop surfaces.
+2. **Make goals work for different kinds of progress.** Support measurable outcomes, routines, scheduled work, focus time, and milestones without forcing one tracking model on everyone.
+3. **Help people understand their trajectory.** Show consistency and progress over time without punitive streaks or pressure-heavy gamification.
+4. **Keep Beacon local-first and trustworthy.** Make local storage the default and keep integrations optional, clearly explained, and under the user’s control.
+5. **Make Beacon easier to extend.** Improve architecture, accessibility, reliability, tests, and contributor documentation as the product grows.
+6. **Build a welcoming open-source project.** Give contributors a clear setup path, room to ask questions, and meaningful work across product, engineering, design, and documentation.
+
 ---
 
 ## Open Source & SWOC
 
-Beacon is open source under the [MIT License](LICENSE) and welcomes contributors through SWOC and beyond. If you are new to the project, start with [`good first issue`](https://github.com/TarunyaProgrammer/Dynamic_Island/labels/good%20first%20issue) or [`swoc`](https://github.com/TarunyaProgrammer/Dynamic_Island/labels/swoc) issues.
+Beacon is open source under the [MIT License](LICENSE) and welcomes contributors through **Social Winter of Code (SWOC)** and beyond. You do not need to know the whole codebase before getting involved: read [SETUP.md](SETUP.md), browse issues, and ask questions in [GitHub Discussions](https://github.com/TarunyaProgrammer/Dynamic_Island/discussions). Issues tagged `swoc` or `good first issue` are entry points; the labels do not limit you to those tasks.
 
-Before contributing, read [CONTRIBUTING.md](CONTRIBUTING.md), check the [open issues](https://github.com/TarunyaProgrammer/Dynamic_Island/issues), and join [Discussions](https://github.com/TarunyaProgrammer/Dynamic_Island/discussions) for questions and ideas.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution flow and [SETUP.md](SETUP.md) to get the project running. You can also open an issue in your own words; the issue form is intentionally short.
 
 ## Security
 

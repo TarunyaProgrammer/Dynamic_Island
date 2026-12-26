@@ -1,0 +1,19 @@
+name: Open an issue
+description: Share a bug, idea, question, or anything else about Beacon.
+body:
+  - type: markdown
+    attributes:
+      value: You can write this in your own words. Include whatever context seems useful; you do not need to follow a special format. For local setup, see https://github.com/TarunyaProgrammer/Dynamic_Island/blob/main/SETUP.md.
+  - type: textarea
+    id: description
+    attributes:
+      label: What would you like to share?
+      description: Describe the problem, idea, question, or contribution you have in mind.
+      placeholder: Add as much or as little detail as is useful.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Extra context (optional)
+      description: Links, screenshots, steps, or other details can go here.

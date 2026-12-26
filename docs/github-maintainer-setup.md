@@ -32,4 +32,6 @@ Allow squash merging only. Set the default squash-commit title to the pull-reque
 
 ## Labels
 
-Create the labels in [`.github/labels.yml`](../.github/labels.yml) before triaging SWOC issues. GitHub issue forms reference `bug`, `enhancement`, `docs`, `good first issue`, and `swoc` by name.
+Create the labels in [`.github/labels.yml`](../.github/labels.yml) before triaging SWOC issues. The general issue form does not assign labels, so maintainers can apply the labels that fit each issue during triage.
+
+For contributor onboarding, point new contributors to the root [SETUP.md](../SETUP.md) and [CONTRIBUTING.md](../CONTRIBUTING.md).
