@@ -111,8 +111,17 @@ export class GoalService {
 
     // An explicit lifecycle choice is authoritative. This lets a user reopen a
     // completed goal to keep working beyond its original target; automatic
-    // completion only applies when the status was not deliberately edited.
-    if (update.status === undefined && updated.status !== 'archived' && updated.status !== 'paused' && updated.targetValue > 0) {
+    // completion only applies when progress or target values changed and the
+    // status was not deliberately edited.
+    const progressOrTargetChanged =
+      update.currentValue !== undefined || update.targetValue !== undefined;
+    if (
+      progressOrTargetChanged &&
+      update.status === undefined &&
+      updated.status !== 'archived' &&
+      updated.status !== 'paused' &&
+      updated.targetValue > 0
+    ) {
       updated.status = updated.currentValue >= updated.targetValue ? 'completed' : 'active';
     }
 
