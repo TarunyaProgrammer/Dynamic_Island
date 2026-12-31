@@ -1,131 +1,77 @@
-# Beacon — Minimalist macOS Goal Operating Layer
+# AGENTS.md
 
-## Project Overview
+Instructions for coding agents working in Beacon. Keep this file aligned with the package scripts and CI workflow; use the linked contributor docs for user-facing setup and contribution details.
 
-**Beacon** is a fast, minimalist macOS goal and progress operating layer built on **Electron, TypeScript, React 19, Vite, and SQLite**.
+## Project map
 
-Designed to replace heavyweight goal management dashboards, Beacon embeds progress tracking directly into the macOS desktop workflow via:
-- A glanceable **Dynamic Island top-notch overlay**
-- An instant-access **Menu Bar Quick Hub**
-- A global Spotlight-style **Command Palette (`⌘ + Shift + B`)**
-- A full-featured **Main Goal Workspace Window**
+Beacon is a local-first macOS goal and progress app built with Electron, TypeScript, React, Vite, and SQLite. The repository contains a desktop app and a separately installed marketing website; it is not an npm workspace.
 
-**Author & Maintainer**: [Tarunya K](https://github.com/TarunyaProgrammer)  
-**Repository**: [https://github.com/TarunyaProgrammer/Dynamic_Island](https://github.com/TarunyaProgrammer/Dynamic_Island)
+- `apps/main/`: Electron main process, app lifecycle, windows, tray, IPC handlers, integrations, and services.
+- `apps/preload/`: context-isolated bridge and renderer-facing types. Keep the exposed API small and typed.
+- `apps/renderer/`: desktop React UI and its surfaces, components, hooks, and styles.
+- `packages/core/`: domain models and services. Keep Electron and DOM dependencies out.
+- `packages/database/`: SQLite schema, connection, and repositories. Keep Electron and UI dependencies out.
+- `shared/`: types and IPC channel definitions shared across processes.
+- `apps/web/`: standalone marketing site with its own `package.json`, lockfile, and dependencies. Root TypeScript/build commands exclude it.
+- `scripts/`, `build/`: helper build and packaging support. `docs/`, `prompts/`: project documentation and contributor resources.
 
----
+Follow the closest `AGENTS.md` if one exists under the directory you are changing. Read nearby code before introducing a new abstraction or convention.
 
-## Tech Stack
+## Environment and commands
 
-- **Runtime & Desktop**: Electron 34+, Node.js 22+
-- **Language**: TypeScript 5.8+ (Strict Mode)
-- **UI Framework**: React 19 + Vite 6
-- **Database & Persistence**: SQLite (`better-sqlite3`) with WAL mode & atomic transactions
-- **Testing**: Vitest 3+
-- **Packaging**: `electron-builder` (Universal macOS `.dmg` & `.zip`)
-- **Bundle ID**: `com.beacon.beacon`
+For desktop development, use macOS 13+, Node.js 22.12+, npm 10+, and full Xcode selected in `xcode-select`. The dev command compiles the Swift EventKit helper, which needs full Xcode. See [SETUP.md](SETUP.md) for setup and troubleshooting.
 
----
-
-## Build & Run Workflows
+From the repository root:
 
 ```bash
-# Install dependencies
 npm install
+npm run dev             # Build EventKit helper and preload, then run desktop app with Vite
+npm test                # Run Vitest once
+npm run test:watch      # Run Vitest in watch mode
+npm run build           # Typecheck, build preload, and build desktop renderer
+npm run package         # Build and package macOS DMG/ZIP artifacts
+npm run package:dir     # Build an unpacked app directory
+```
 
-# Start development server with Vite hot reloading
+The marketing site has independent dependencies and commands:
+
+```bash
+cd apps/web
+npm install
 npm run dev
-
-# Run unit tests
-npm test
-
-# Run tests in watch mode
-npm run test:watch
-
-# Typecheck and build production bundles
 npm run build
-
-# Package standalone macOS installer (.dmg)
-npm run package
+npm run preview
 ```
 
----
+Do not assume a root command validates `apps/web`; run the web build when changing that app. Do not run packaging just to verify a documentation or ordinary code change; it invokes macOS packaging and signing hooks.
 
-## Architecture & Layout
+## Architecture and implementation rules
 
-Beacon is organized into strict, decoupled layers:
+- Preserve the process boundaries: renderer UI calls the typed preload API; privileged work and IPC handling belong in the main process. Keep `contextIsolation: true` and `nodeIntegration: false` for renderer windows.
+- Keep `packages/core/` platform-neutral and `packages/database/` independent of Electron and React. Shared cross-process contracts belong in `shared/`; update all affected callers when changing them.
+- Route goal and progress behavior through existing domain services/repositories instead of duplicating mutation logic in UI or IPC handlers. Preserve existing transaction and persistence patterns.
+- Treat local data and external integrations as user-controlled. Keep credentials in the existing credential handling path, do not log secrets or private user data, and do not commit databases, credentials, generated installers, or local configuration.
+- Use strict TypeScript and existing aliases (`@shared`, `@core`, `@database`, `@main`, `@renderer`). Match nearby file naming, formatting, and error-handling conventions. There is no root lint or format script; do not invent one.
+- For UI changes, use the existing tokens in `apps/renderer/src/styles/tokens.css` and `apps/web/src/styles/tokens.css` for their respective apps. Maintain Beacon's calm, restrained visual language, accessible controls, and reduced-motion behavior where applicable.
+- Audio feedback is silent for routine actions by default. Keep meaningful feedback restrained and consistent with the existing audio settings.
 
-```text
-Beacon
-├── apps/
-│   ├── main/                    # Electron Main Process (Lifecycle, Window Controllers, Tray, Shortcuts, IPC)
-│   ├── preload/                 # Secure Context Bridge (window.beacon API, contextIsolation: true)
-│   └── renderer/                # React 19 + Vite Frontend (Surface Router & Components)
-│
-├── packages/
-│   ├── core/                    # Pure Domain Logic & Services (GoalService, UndoManager, Models)
-│   └── database/                # SQLite Relational Persistence (better-sqlite3, Migrations, Repositories)
-│
-└── shared/                      # Shared DTOs, Enums, and IPC Channel Constants
-```
+## Tests and verification
 
-### Module Responsibilities
+CI runs on macOS and executes `npm test` followed by `npm run build` (`.github/workflows/ci.yml`). For behavior changes, add or update focused Vitest tests next to the relevant code, especially for domain, persistence, and IPC behavior. Run relevant checks; for desktop behavior changes, use both `npm test` and `npm run build` when the environment permits. For `apps/web` changes, run `npm run build` from `apps/web` as well. For documentation-only changes, check links and command names against the referenced files; the full app suite is usually unnecessary.
 
-| Module | Path | Responsibility |
-|---|---|---|
-| **Core Domain** | `packages/core/` | Domain entities (`GoalEntity`, `MilestoneEntity`, `ProgressEventEntity`), `GoalService` (single source of truth mutations), `UndoManager` stack. Zero Electron/DOM dependencies. |
-| **Database** | `packages/database/` | `DatabaseConnection` (WAL mode), relational DDL `schema.ts`, `SQLiteGoalRepository`, `SettingsRepository`. |
-| **Main Process** | `apps/main/` | Window managers (`MainWindowController`, `TrayPopoverController`, `IslandWindowController`, `PaletteWindowController`), `TrayController`, `ShortcutManager`, native notifications, and IPC dispatch. |
-| **Preload Bridge** | `apps/preload/` | Strongly typed context isolation bridge exposing `window.beacon` to React renderers. |
-| **Renderer Surfaces** | `apps/renderer/` | Surface router (`?surface=main | tray | island | palette`), React components (`GoalCard`, `GoalProgressRing`, `MilestoneList`, `GoalEditorModal`, `ActivityTimeline`), tokens & glassmorphism. |
-| **Shared** | `shared/` | Cross-process TypeScript models (`Goal`, `Milestone`, `ProgressEvent`, `AppSettings`) and `IPC_CHANNELS`. |
+When a check cannot run, state which command was skipped and why. Do not claim a check passed unless it completed successfully.
 
----
+## Security and change boundaries
 
-## Core Product Loop & Command Model
+- Never weaken Electron isolation, broaden preload access without a clear need, or bypass existing permission/consent flows for calendar, reminders, notifications, credentials, or AI providers.
+- Do not put secrets, tokens, personal data, or real user database contents in source, logs, fixtures, screenshots, or commits. Report suspected vulnerabilities privately using [SECURITY.md](SECURITY.md), not in a public issue or PR.
+- Avoid unrelated edits. Inspect `git status` before editing and before committing; preserve pre-existing user changes and stage only files belonging to the task.
+- Do not modify release versions, signing/notarization configuration, dependency lockfiles, or generated output unless the task requires it.
 
-- **Glance $\rightarrow$ Update $\rightarrow$ Move On**: All progress mutations (e.g. `+1h`, `+1 book`, `done milestone`) must execute in $< 2$ seconds.
-- **Single Source of Truth**: All UI surfaces dispatch commands to `GoalService` via typed IPC. When a mutation occurs, `GoalService` broadcasts `EVENT_GOALS_CHANGED`, keeping the Tray, Dynamic Island, Command Palette, and Main Window instantly synchronized.
-- **Local-First & Offline**: All data resides in `~/Library/Application Support/Beacon/beacon.sqlite`.
+## Pull requests
 
----
+Follow [CONTRIBUTING.md](CONTRIBUTING.md) and `.github/PULL_REQUEST_TEMPLATE.md`. Keep the change focused, summarize what changed and why, list verification and any skipped checks, and add screenshots for visible UI changes when practical. Add or update tests when behavior changes. Do not claim an issue is closed unless the PR actually resolves one.
 
-## Engineering & Quality Guidelines
+## Product direction
 
-1. **Keep Core Pure**: Never import Electron, DOM, or React libraries inside `packages/core` or `packages/database`.
-2. **Context Isolation**: Always keep `contextIsolation: true` and `nodeIntegration: false`. Expose only minimal, strictly typed methods in `apps/preload/`.
-3. **Automated Testing**: Any domain logic or repository changes must be accompanied by Vitest unit tests in `packages/core/` and `packages/database/`.
-4. **Design Tokens**: Adhere to Apple Human Interface Guidelines and dual theme tokens in `apps/renderer/src/styles/tokens.css`.
-
----
-
-## Product Personality & Design Invariants ("A Quiet Layer of Motivation")
-
-1. **Brand Positioning**:
-   - Never position Beacon as a "habit tracker with a Dynamic Island."
-   - Position it as: *"A quiet layer of motivation that stays with you."* — *"Your goals, always in sight."*
-   - Personality: **Calm + Alive + Rewarding + Precise**. Never hyperactive, neon, gamey, or notification-heavy.
-
-2. **Visual Metaphor — Light, Not Fire**:
-   - Beacon owns **Light**, not fire.
-   - Use luminous rays (`✦`), beams, and subtle 200–250ms optical halos (`• ╱│╲ ╱ │ ╲`).
-   - Never use fire emojis, arcade XP, cartoon characters, or full-screen confetti.
-
-3. **Dual Appearance System**:
-   - **Atmospheric Dark**: `#0B0C10` app bg, `#12141A` surface, `#191C24` elevated, with restrained electric blue-violet (`#7C6CFF`) and soft cyan (`#5AC8FA`) accents.
-   - **Crystalline Light**: `#F5F6F8` app bg, `#FFFFFF` surface, `#ECEEF2` elevated, with matching semantic accents.
-
-4. **Trajectory & Consistency Over Punitive Streaks**:
-   - Prioritize **Trajectory** (Expected vs. Actual velocity), **Consistency** (30-day percentage e.g. 91%), and **Momentum** (+12% vs prior self).
-   - Missing one day must never cause emotional collapse.
-
-5. **Goal Paradigm Textures**:
-   - Visually adapt each card to its tracking model:
-     - **Habit**: 7-day dot sequence (`● ● ● ○ ● ○ ○`)
-     - **Weekly Scheduled**: Weekday pills (`M T W T F S S`)
-     - **Duration**: Focused time gauge (`2h 40m`)
-     - **Milestones**: Connected timeline chain (`●────●────○`)
-
-6. **Restrained Audio Ergonomics**:
-   - Audio feedback is **OFF by default** (`silent` mode) for normal interactions.
-   - Meaningful events (goal completion, focus sprint complete) use a single warm harmonic crystal chime resembling a soft lamp turning on. Never arcade beeps.
+Beacon is a quiet layer of motivation that keeps goals visible. Favor calm, precise feedback and consistency/trajectory over punitive streak mechanics or noisy gamification. Adapt progress UI to the goal's tracking model, and follow the existing light-based visual language. Treat these as product direction, not a reason to rewrite unrelated UI while working on another task.
