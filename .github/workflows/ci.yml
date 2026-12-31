@@ -39,3 +39,30 @@ jobs:
 
       - name: Typecheck and build
         run: npm run build
+
+  website:
+    name: Website test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: 'npm'
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run website tests
+        run: npm test
+
+      - name: Build website
+        run: npm run build

@@ -57,7 +57,7 @@ Do not assume a root command validates `apps/web`; run the web build when changi
 
 ## Tests and verification
 
-CI runs on Linux for pull requests and on macOS for pushes to `main`. It executes `npm test` followed by `npm run build` (`.github/workflows/ci.yml`). For behavior changes, add or update focused Vitest tests next to the relevant code, especially for domain, persistence, and IPC behavior. Run relevant checks; for desktop behavior changes, use both `npm test` and `npm run build` when the environment permits. For `apps/web` changes, run `npm run build` from `apps/web` as well. For documentation-only changes, check links and command names against the referenced files; the full app suite is usually unnecessary.
+CI runs on Linux for pull requests and on macOS for pushes to `main`. It executes `npm test` followed by `npm run build` (`.github/workflows/ci.yml`). A separate job runs the `apps/web` tests and build on Linux. For behavior changes, add or update focused Vitest tests next to the relevant code, especially for domain, persistence, and IPC behavior. Run relevant checks; for desktop behavior changes, use both `npm test` and `npm run build` when the environment permits. For `apps/web` changes, run `npm run build` from `apps/web` as well. For documentation-only changes, check links and command names against the referenced files; the full app suite is usually unnecessary.
 
 When a check cannot run, state which command was skipped and why. Do not claim a check passed unless it completed successfully.
 
