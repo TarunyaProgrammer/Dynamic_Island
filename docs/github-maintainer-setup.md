@@ -20,7 +20,7 @@ Create an active branch ruleset for the default branch `main` with these setting
 
 - Require a pull request before merging.
 - Require conversation resolution.
-- Require the `Test and build (macOS)` status check.
+- Require the `Test and build` status check.
 - Require squash merges and linear history.
 - Block force pushes and branch deletion.
 - Add the repository owner as a bypass actor for pull requests only.
