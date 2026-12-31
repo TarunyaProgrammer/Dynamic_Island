@@ -9,10 +9,18 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request replaces its older run.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
 jobs:
   test-and-build:
-    name: Test and build (macOS)
-    runs-on: macos-latest
+    name: Test and build
+    # Pull requests use Linux because macOS runners can take 10 minutes to start.
+    # Every push to main still runs on macOS, the platform Beacon ships on.
+    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || 'macos-latest' }}
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
