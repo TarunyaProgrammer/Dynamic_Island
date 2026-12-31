@@ -1,153 +1,75 @@
-import React, { useState } from "react";
-import { Navbar } from "./components/Navbar";
-import { HeroSection } from "./components/HeroSection";
-import { IslandSimulator } from "./components/IslandSimulator";
-import { AppScreenshotsGallery } from "./components/AppScreenshotsGallery";
-import { FeatureGrid } from "./components/FeatureGrid";
-import { SpiritShowcase } from "./components/SpiritShowcase";
-import { TechSpecs } from "./components/TechSpecs";
-import { EditorialManifestoStatement } from "./components/EditorialManifestoStatement";
-import { SoftwareOwnership } from "./components/SoftwareOwnership";
-import { PricingSection } from "./components/PricingSection";
-import { FounderLetter } from "./components/FounderLetter";
-import { FAQSection } from "./components/FAQSection";
-import { Footer } from "./components/Footer";
-import { BeaconSpiritCinematic } from "./components/BeaconSpiritCinematic";
-import { RazorpayModal } from "./components/RazorpayModal";
-import { LicenseSuccessModal } from "./components/LicenseSuccessModal";
-import { PricingPlan, LicenseReceipt } from "./types";
+import React, { useState, useEffect } from "react";
+import { Analytics } from "@vercel/analytics/react";
+import { WaitlistPage } from "./components/Waitlist/WaitlistPage";
+import { WelcomePage } from "./components/Welcome/WelcomePage";
+import { CompanyPage } from "./components/Company/CompanyPage";
+
+const siteUrl = "https://beacon.tarunya.me";
+const routeMetadata: Record<string, { title: string; description: string }> = {
+  "/": {
+    title: "Beacon for Mac: Free Notch Focus App & Goal Tracker",
+    description: "A free, open-source MacBook notch app for goals, habits and focus. Download Beacon on GitHub; personalized builds with extra features start at $10.",
+  },
+  "/about": {
+    title: "About Beacon: Free Open-Source Focus App for Mac",
+    description: "Beacon turns the MacBook notch into a quiet focus companion. Learn about the free, open-source app and its local-first approach.",
+  },
+  "/principles": {
+    title: "Beacon Principles: Local-First, Open-Source Mac Software",
+    description: "Beacon is built for glanceable focus, local-first data and a free open-source core, with optional personalized features from $10.",
+  },
+  "/contact": {
+    title: "Contact Beacon: Custom Mac App Features from $10",
+    description: "Contact the Beacon creator about support or a personalized Mac app build with extra features, starting at $10.",
+  },
+};
 
 export const App: React.FC = () => {
-  const [currency, setCurrency] = useState<"INR" | "USD">(() => {
+  const [currentPath, setCurrentPath] = useState<string>(() => {
     if (typeof window !== "undefined") {
-      return (localStorage.getItem("beacon_currency") as "INR" | "USD") || "USD";
+      return window.location.pathname;
     }
-    return "USD";
+    return "/";
   });
 
-  const [selectedPlan, setSelectedPlan] = useState<PricingPlan | null>(null);
-  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
-  const [successReceipt, setSuccessReceipt] = useState<LicenseReceipt | null>(null);
-
-  const toggleCurrency = () => {
-    const next = currency === "INR" ? "USD" : "INR";
-    setCurrency(next);
-    localStorage.setItem("beacon_currency", next);
-  };
-
-  const handleOpenPricing = () => {
-    const pricingEl = document.getElementById("pricing");
-    if (pricingEl) {
-      pricingEl.scrollIntoView({ behavior: "smooth" });
-    }
-  };
-
-  const handleSelectPlan = () => {
-    const plan: PricingPlan = {
-      id: "lifetime",
-      name: "Pioneer Lifetime License",
-      tagline: "One-time purchase for lifetime personal access",
-      billingPeriod: "one-time",
-      ctaLabel: "Get Pioneer License",
-      priceUSD: 29,
-      priceINR: 2499,
-      features: [
-        "Lifetime personal license",
-        "All 5 native macOS surfaces",
-        "All 6 goal paradigms",
-        "100% offline SQLite WAL",
-        "Free version 1.x updates",
-        "30-day money-back guarantee"
-      ]
+  useEffect(() => {
+    const handleLocationChange = () => {
+      setCurrentPath(window.location.pathname);
     };
-    setSelectedPlan(plan);
-    setIsCheckoutOpen(true);
-  };
 
-  const handleDownloadDMG = () => {
-    const a = document.createElement("a");
-    a.href = "#";
-    a.download = "Beacon-1.0.0-mac-universal.dmg";
-    document.body.appendChild(a);
-    alert("Beacon 1.0 Universal DMG download initiated! (Apple Silicon M1/M2/M3/M4 & Intel)");
-    document.body.removeChild(a);
-  };
+    window.addEventListener("popstate", handleLocationChange);
+    return () => window.removeEventListener("popstate", handleLocationChange);
+  }, []);
 
-  const handlePaymentSuccess = (receipt: LicenseReceipt) => {
-    setIsCheckoutOpen(false);
-    setSuccessReceipt(receipt);
-  };
+  useEffect(() => {
+    const route = currentPath.replace(/\/$/, "") || "/";
+    const metadata = routeMetadata[route];
+    const isWelcomeRoute = route.startsWith("/welcome");
+    const title = metadata?.title ?? "Beacon for Mac: Free Notch Focus App & Goal Tracker";
+    const description = metadata?.description ?? routeMetadata["/"].description;
+    const canonicalPath = metadata ? route : "/";
+    const canonicalUrl = `${siteUrl}${canonicalPath === "/" ? "/" : canonicalPath}`;
+
+    document.title = title;
+    document.querySelector('meta[name="title"]')?.setAttribute("content", title);
+    document.querySelector('meta[name="description"]')?.setAttribute("content", description);
+    document.querySelector('meta[name="robots"]')?.setAttribute("content", isWelcomeRoute ? "noindex, follow" : "index, follow, max-image-preview:large");
+    document.querySelector('link[rel="canonical"]')?.setAttribute("href", canonicalUrl);
+    document.querySelector('meta[property="og:title"]')?.setAttribute("content", title);
+    document.querySelector('meta[property="og:description"]')?.setAttribute("content", description);
+    document.querySelector('meta[property="og:url"]')?.setAttribute("content", canonicalUrl);
+    document.querySelector('meta[name="twitter:title"]')?.setAttribute("content", title);
+    document.querySelector('meta[name="twitter:description"]')?.setAttribute("content", description);
+    document.querySelector('meta[name="twitter:url"]')?.setAttribute("content", canonicalUrl);
+  }, [currentPath]);
+
+  const isWelcome = currentPath.startsWith("/welcome");
+  const companyPage = currentPath.startsWith("/about") ? "about" : currentPath.startsWith("/contact") ? "contact" : currentPath.startsWith("/principles") ? "principles" : null;
 
   return (
-    <div style={{ minHeight: "100vh", backgroundColor: "var(--bg-canvas)", color: "var(--text-ink)", position: "relative" }}>
-      {/* Navigation */}
-      <Navbar
-        currency={currency}
-        onToggleCurrency={toggleCurrency}
-        onOpenPricing={handleOpenPricing}
-      />
-
-      {/* Hero */}
-      <HeroSection
-        onOpenPricing={handleOpenPricing}
-        onDownloadTrial={handleDownloadDMG}
-        currency={currency}
-      />
-
-      {/* Interactive Dynamic Island Hardware Simulator (with dark theater enclosure) */}
-      <IslandSimulator />
-
-      {/* Real macOS Screenshots on Photorealistic MacBook Retina Displays */}
-      <AppScreenshotsGallery />
-
-      {/* 6 Behavioral Goal Paradigms (Editorial Cards) */}
-      <FeatureGrid />
-
-      {/* Beacon Spirit AI Companion Showcase */}
-      <SpiritShowcase />
-
-      {/* Performance & Hardware Specs */}
-      <TechSpecs />
-
-      {/* Custom Editorial Typographic Lockup with Dynamic Island Pills */}
-      <EditorialManifestoStatement />
-
-      {/* Software Ownership Manifesto (Rental vs. Ownership) */}
-      <SoftwareOwnership />
-
-      {/* Pricing & Razorpay Trigger */}
-      <PricingSection
-        currency={currency}
-        onSelectPlan={handleSelectPlan}
-      />
-
-      {/* Founder's Personal Letter & Craft Manifesto */}
-      <FounderLetter />
-
-      {/* FAQ */}
-      <FAQSection />
-
-      {/* Footer */}
-      <Footer />
-
-      {/* Floating Scroll-Reactive Spirit Mascot Companion */}
-      <BeaconSpiritCinematic />
-
-      {/* Razorpay Checkout Modal */}
-      <RazorpayModal
-        isOpen={isCheckoutOpen}
-        plan={selectedPlan}
-        currency={currency}
-        onClose={() => setIsCheckoutOpen(false)}
-        onPaymentSuccess={handlePaymentSuccess}
-      />
-
-      {/* License Success & Confetti Delivery Modal */}
-      <LicenseSuccessModal
-        receipt={successReceipt}
-        onClose={() => setSuccessReceipt(null)}
-        onDownloadDMG={handleDownloadDMG}
-      />
-    </div>
+    <>
+      {isWelcome ? <WelcomePage /> : companyPage ? <CompanyPage page={companyPage} /> : <WaitlistPage />}
+      <Analytics />
+    </>
   );
 };

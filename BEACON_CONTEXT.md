@@ -20,10 +20,9 @@
 4. **Privacy Invasions**: Personal daily ambitions, habits, and private notes are routinely uploaded to third-party cloud servers.
 
 ### The Beacon Counter-Philosophy
-- **Software You Own, Not Software You Rent**: A single, permanent $29 lifetime license covering all personal Macs. No recurring credit card fees.
+- **Free and Open Source**: Beacon is free to download and use under the MIT License. Optional personalized builds start at $10.
 - **Hardware-Native Efficiency**: 0.1% idle CPU, zero battery impact on Apple Silicon, <16ms 60fps spring transitions.
-- **100% Local & Air-Gapped**: All habits, notes, and metrics persist in a local SQLite database in Write-Ahead Logging (WAL) mode. Zero cloud telemetry.
-- **The 30-Day Pioneer Guarantee**: 30-day unconditional refund policy.
+- **Local-First Data**: All habits, notes, and metrics persist in a local SQLite database in Write-Ahead Logging (WAL) mode. No telemetry. Optional calendar and AI features contact the services the user connects.
 
 ---
 
@@ -80,7 +79,7 @@ Beacon provides five distinct interfaces for interaction:
 - Features weekly rhythm spline curves, deep-work momentum pacing, and streak health calculators.
 
 ### Surface 5: Spirit AI Companion
-- On-device and cloud failover AI powered by Google Gemini.
+- Optional assistant that uses the cloud AI provider the user configures. It is not offline or on-device.
 - Context-aware intelligence for habit re-framing, timer management, and milestone planning.
 
 ---
@@ -98,46 +97,17 @@ Traditional habit trackers fail because they treat every human ambition as a sim
 
 ---
 
-## 5. Living Web Experiences & Micro-Interactions
+## 5. Website
 
-### The Beacon Spirit Scroll-Reactive Sidecar Mascot (`BeaconSpiritCompanion.tsx`)
-A floating companion widget positioned at `fixed right: 24px; bottom: 24px; z-index: 99`:
-- **Living Mascot Capsule**: Interactive black pill avatar with expressive glowing eyes `( • • )` that blink periodically every 4 seconds.
-- **Scroll-Aware Intelligence**: Uses active window scroll tracking to dynamically update its speech bubble:
-  - *Hero Section*: `"Hey! I live in your MacBook notch. Touch the notch below to test me out! 🍎"`
-  - *Interactive Simulator*: `"Try clicking [+10] or hover the notch to test live progress sync! ⚡"`
-  - *App Surfaces Gallery*: `"5 native macOS surfaces, 0.1% CPU, and zero web wrappers. Pure hardware craft."`
-  - *6 Paradigms*: `"Checkboxes are boring. We built 6 psychological models for real ambitious humans. 🔥"`
-  - *Manifesto*: `"Software you own forever! Down with $15/mo subscriptions. 💎"`
-  - *Pricing*: `"30-day unconditional refund guarantee. Try Beacon completely risk-free! 🤝"`
-- **Haptic Interactivity**: Clicking the mascot triggers happy eyes `( ^ ^ )`, joyful quips, and celebratory encouragement.
-
-### Photorealistic MacBook Pro Hardware Mockups
-Replaced flat software screenshots with photorealistic Space Black MacBook Pro Liquid Retina mockups:
-- `macbook-dashboard-mockup.jpg`: MacBook Pro on an oak desk displaying the Beacon obsidian command center.
-- `macbook-notch-mockup.jpg`: Extreme macro close-up of the Apple camera notch blooming with the Beacon Dynamic Island HUD.
-- `macbook-menubar-mockup.jpg`: Angled MacBook display showing the active Menu Bar Hub popover.
-- `macbook-command-mockup.jpg`: Centered MacBook display showing the Spotlight-style Command Engine palette.
-
-### Interactive Hardware Simulator (`IslandSimulator.tsx`)
-- Enclosed inside an obsidian `#0B0D13` hardware display container that stands out with cinematic depth against the `#FAF8EE` linen canvas.
-- Features real interactive state: clicking `[+10]` increments live goal numbers and progress rings in real time.
-- 3-way surface mode switcher allows testing the Dynamic Island Notch, Menu Bar Popover, and Command Engine live.
+The live site is maintained in the website repository listed below and copied into `apps/web/`. It presents Beacon as free and open source, links to the GitHub release, and has no checkout or licence keys.
 
 ---
 
-## 6. Commerce, Security & Accessibility Architecture
+## 6. Accessibility
 
-### Razorpay Universal Checkout Integration (`RazorpayModal.tsx`)
-- Supports international USD ($29) and Indian INR (₹2,499) with live currency toggling and persistent local preferences.
-- Processes payments via Razorpay's 256-bit SSL encrypted gateway supporting UPI, Credit/Debit cards, NetBanking, and Apple Pay.
-- Built-in Sandbox simulator for instantaneous end-to-end testing.
-- **License Delivery (`LicenseSuccessModal.tsx`)**: Triggers real-time cryptographic license generation (`BCN-LIFE-XXXX-XXXX-XXXX`), confetti burst (`canvas-confetti`), 1-click clipboard copy, and immediate universal macOS DMG download link.
-
-### WCAG 2.2 AA Accessibility Compliance
-- **Text Contrast**: All headings maintain ≥ 15.5:1 contrast against light cards (`#191A19` on `#FAF8EE` / `#FFFFFF`).
-- **Dark Consoles**: Dark command boxes use high-contrast light platinum text (`#EDEDED` / `#CBD1DE` on `#0D0F16`, ≥ 12:1 ratio).
-- **Keyboard Ergonomics**: Full tab navigation and clear focus states across all interactive elements.
+- Text and controls meet WCAG 2.2 AA contrast.
+- Every interactive element works with the keyboard and has a visible focus state.
+- Animation respects the reduced-motion setting.
 
 ---
 
@@ -146,7 +116,7 @@ Replaced flat software screenshots with photorealistic Space Black MacBook Pro L
 - **Framework**: React 19 + TypeScript + Vite 6
 - **Styling**: Modern CSS variables (`tokens.css`, `global.css`) without heavyweight runtime dependencies
 - **Icons**: Lucide React
-- **Animations & Effects**: Hardware-accelerated CSS spring cubic-beziers, Framer Motion primitives, and Canvas Confetti
+- **Animations & Effects**: Hardware-accelerated CSS transitions
 - **Repositories**:
   - Marketing Website Repo: `https://github.com/TarunyaProgrammer/Dynamic_Island_Website-Beacon.git`
   - Desktop App & Monorepo: `https://github.com/TarunyaProgrammer/Dynamic_Island.git` (Website mirrored in `apps/web/`)

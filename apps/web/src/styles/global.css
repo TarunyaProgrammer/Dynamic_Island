@@ -1,4 +1,5 @@
 @import "./tokens.css";
+@import "./waitlist.css";
 
 /* Base Reset & Architecture */
 * {
@@ -9,17 +10,40 @@
 
 html {
   font-family: var(--font-sans);
-  background-color: var(--bg-canvas);
-  color: var(--text-ink);
+  background-color: #07080B;
+  color: #FFFFFF;
+  color-scheme: dark;
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.12) #07080B;
+}
+
+/* Seamlessly blended scrollbar (matches canvas background) */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #07080B;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-pill);
+  border: 2px solid #07080B;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.22);
 }
 
 body {
   min-height: 100vh;
   overflow-x: hidden;
-  background-color: var(--bg-canvas);
+  background-color: #07080B;
 }
 
 .container {
@@ -61,7 +85,7 @@ body {
   font-weight: 400;
 }
 
-/* Hardware Radiant Solar Amber Button */
+/* Hardware Obsidian Button (The Authoritative Apple / Leica / Linear Standard) */
 .btn-obsidian {
   display: inline-flex;
   align-items: center;
@@ -69,24 +93,25 @@ body {
   gap: 8px;
   padding: 13px 24px;
   border-radius: var(--radius-pill);
-  background: linear-gradient(135deg, #FF8A1E 0%, #EA580C 100%);
-  color: #000000 !important;
+  background-color: var(--accent-obsidian);
+  color: #FFFFFF !important;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
   cursor: pointer;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  box-shadow: 0 4px 20px rgba(255, 122, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  border: 1px solid var(--border-amber);
+  box-shadow: var(--shadow-obsidian-btn);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .btn-obsidian:hover {
-  filter: brightness(1.1);
-  box-shadow: 0 8px 30px rgba(255, 122, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  background-color: var(--accent-obsidian-hover);
+  border-color: var(--accent-solar);
+  box-shadow: 0 8px 28px rgba(15, 17, 23, 0.32), 0 0 16px rgba(217, 119, 6, 0.25);
   transform: translateY(-1.5px);
 }
 
-/* Sleek Dark Obsidian Glass Button */
+/* Crisp White Button */
 .btn-white {
   display: inline-flex;
   align-items: center;
@@ -94,31 +119,27 @@ body {
   gap: 8px;
   padding: 13px 22px;
   border-radius: var(--radius-pill);
-  background-color: rgba(255, 255, 255, 0.05);
-  color: #FFFFFF !important;
+  background-color: #FFFFFF;
+  color: var(--text-ink) !important;
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
-  border: 1px solid var(--border-subtle);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-strong);
   box-shadow: var(--shadow-sm);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .btn-white:hover {
-  background-color: rgba(255, 255, 255, 0.09);
-  border-color: rgba(255, 122, 0, 0.4);
-  box-shadow: 0 0 18px rgba(255, 122, 0, 0.18);
+  background-color: #FAFAFB;
+  border-color: var(--text-ink);
+  box-shadow: var(--shadow-card);
   transform: translateY(-1.5px);
 }
 
-/* Pure Obsidian Glass Card */
+/* Swiss Editorial White Card */
 .card-editorial {
-  background-color: var(--bg-card);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background-color: #FFFFFF;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-card);
@@ -126,7 +147,7 @@ body {
 }
 
 .card-editorial:hover {
-  border-color: rgba(255, 122, 0, 0.35);
+  border-color: var(--border-strong);
   box-shadow: var(--shadow-hover);
   transform: translateY(-2px);
 }
@@ -138,12 +159,12 @@ body {
   gap: 8px;
   padding: 8px 16px;
   border-radius: var(--radius-pill);
-  background-color: rgba(255, 122, 0, 0.12);
+  background-color: #0F1117;
   color: #FFFFFF;
   border: 1px solid var(--border-amber);
   font-size: 13px;
   font-weight: 600;
-  box-shadow: 0 8px 24px rgba(255, 122, 0, 0.2);
+  box-shadow: 0 8px 24px rgba(15, 17, 23, 0.25);
 }
 
 .floating-white-badge {
@@ -152,8 +173,8 @@ body {
   gap: 8px;
   padding: 8px 16px;
   border-radius: var(--radius-pill);
-  background-color: rgba(255, 255, 255, 0.06);
-  color: #FFFFFF;
+  background-color: #FFFFFF;
+  color: var(--text-ink);
   border: 1px solid var(--border-subtle);
   font-size: 13px;
   font-weight: 600;
@@ -172,6 +193,55 @@ body {
 
 .spin-slow {
   animation: spinSlow 50s linear infinite;
+}
+
+/* Modal slide-up entrance */
+@keyframes modalSlideUp {
+  from { opacity: 0; transform: translateY(20px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0)   scale(1);    }
+}
+
+/* Primary action button (used inside dark modals) */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: #FF7A00;
+  color: #FFFFFF !important;
+  border: none;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-primary:hover {
+  background-color: #e86d00;
+  box-shadow: 0 0 20px rgba(255, 122, 0, 0.35);
+  transform: translateY(-1px);
+}
+
+/* Secondary button (inside dark modals) */
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #9EA5B6 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-secondary:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF !important;
 }
 
 /* ==========================================================================
@@ -267,5 +337,180 @@ body {
   #hero {
     padding-top: 110px !important;
     padding-bottom: 60px !important;
+  }
+}
+
+/* ==========================================================================
+   CONVERSION ANIMATIONS & PSYCHOLOGICAL TRIGGERS
+   ========================================================================== */
+
+/* Sticky Mobile CTA Slide Up */
+@keyframes stickySlideUp {
+  from { opacity: 0; transform: translateY(100%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Animated Gradient on Hero Accent Text */
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.serif-italic {
+  background: linear-gradient(135deg, #D97706, #F59E0B, #D97706, #B45309);
+  background-size: 300% 300%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradientShift 6s ease infinite;
+}
+
+/* Scroll Reveal Entrance */
+@keyframes revealUp {
+  from { opacity: 0; transform: translateY(32px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+section { animation: revealUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+/* Sticky CTA: Desktop hide, Mobile show */
+.sticky-mobile-cta { display: none; }
+@media (max-width: 768px) {
+  .sticky-mobile-cta { display: block !important; }
+  /* Add bottom padding to body so footer isn't hidden behind sticky CTA */
+  body { padding-bottom: 88px; }
+}
+
+/* ==========================================================================
+   EDITORIAL HIGH-END FOOTER RESPONSIVE ARCHITECTURE
+   ========================================================================== */
+.footer-main-grid {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.footer-dispatch-col {
+  padding: clamp(28px, 4vw, 48px);
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.footer-links-grid {
+  padding: clamp(28px, 4vw, 48px);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(20px, 2.5vw, 36px);
+}
+
+.footer-sub-bar {
+  padding: 20px clamp(16px, 4vw, 48px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-subtle);
+}
+
+@media (max-width: 1024px) {
+  .footer-main-grid {
+    grid-template-columns: 1fr;
+  }
+  .footer-dispatch-col {
+    border-right: none;
+    border-bottom: 1px solid var(--border-subtle);
+    max-width: 100%;
+  }
+  .footer-links-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .footer-links-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 28px 20px;
+    padding: 28px 20px;
+  }
+  .footer-dispatch-col {
+    padding: 28px 20px;
+  }
+  .footer-sub-bar {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 8px !important;
+    padding: 20px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .footer-wordmark {
+    font-size: clamp(52px, 19vw, 92px) !important;
+    letter-spacing: -0.05em !important;
+  }
+  .footer-links-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px 16px;
+  }
+}
+
+/* ==========================================================================
+   FLOATING HELP CORNER ASSISTANT (WCAG 2.2 AAA HIGH CONTRAST)
+   ========================================================================== */
+.help-corner-container {
+  position: fixed;
+  bottom: 24px;
+  left: 24px;
+  z-index: 90;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.help-corner-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 9999px;
+  background-color: #0F1117;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #FFFFFF !important;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3);
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.help-corner-btn:hover {
+  border-color: #F97316;
+  background-color: #181B26;
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px rgba(249, 115, 22, 0.32), 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.help-corner-btn:focus-visible {
+  outline: 2px solid #F97316;
+  outline-offset: 3px;
+}
+
+@media (max-width: 768px) {
+  .help-corner-container {
+    bottom: 86px;
+    left: 14px;
+  }
+  .help-corner-btn {
+    padding: 10px;
+    border-radius: 50%;
+  }
+  .help-corner-text {
+    display: none;
   }
 }
