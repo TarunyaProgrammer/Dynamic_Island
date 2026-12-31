@@ -112,7 +112,7 @@ html,body{margin:0;padding:0;width:100%;min-height:100%;background-color:#07080b
   .is-menu-open .beacon-mobile-menu { display: block; animation: beacon-menu-enter .22s ease-out both; }
   .beacon-menu-label { margin: 1px 0 10px; color: var(--amberLight); font: 600 9px/1.3 var(--font-mono); letter-spacing: .13em; }
   .beacon-mobile-menu > a { min-height: 54px; display: grid; grid-template-columns: 34px 1fr 20px; align-items: center; gap: 8px; border-top: 1px solid rgba(255,255,255,.08); color: #f3f0e9; text-decoration: none; font: 600 16px/1.2 var(--font-display); letter-spacing: -.025em; }
-  .beacon-mobile-menu > a span { color: #77736c; font: 500 10px/1 var(--font-mono); }
+  .beacon-mobile-menu > a span { color: #858179; font: 500 10px/1 var(--font-mono); }
   .beacon-mobile-menu > a b { color: var(--amber); font-size: 13px; font-weight: 500; text-align: right; }
   .beacon-mobile-menu > a:active { color: var(--amberLight); }
   .beacon-menu-footer { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 14px; }
@@ -514,7 +514,7 @@ html,body{margin:0;padding:0;width:100%;min-height:100%;background-color:#07080b
 .footer-student-link:hover { color: #fff; text-decoration: underline; }
 .footer-reserve-btn { display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 10px; padding: 13px 18px; color: #17110a; background: var(--amber); font: 800 11px/1 var(--font-display); letter-spacing: 0.05em; text-decoration: none; cursor: pointer; transition: transform 0.25s var(--ease), background 0.25s var(--ease); }
 .footer-reserve-btn:hover { background: var(--amberLight); transform: translateY(-2px); }
-.footer-bottom { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.07); color: #726f69; font: 500 11px/1.4 var(--font-body); }
+.footer-bottom { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.07); color: #858179; font: 500 11px/1.4 var(--font-body); }
 .footer-bottom-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .footer-bottom-sep { color: rgba(255, 255, 255, 0.15); }
 .footer-bottom-creator { color: var(--amberLight); text-decoration: none; font-weight: 600; }

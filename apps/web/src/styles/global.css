@@ -372,6 +372,11 @@ body {
 }
 section { animation: revealUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  section { animation: none; }
+}
+
 /* Sticky CTA: Desktop hide, Mobile show */
 .sticky-mobile-cta { display: none; }
 @media (max-width: 768px) {
