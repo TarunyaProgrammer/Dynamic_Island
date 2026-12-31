@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { CheckCircle2, Pause, Play, Plus, Square, Sparkles, Edit2 } from 'lucide-react';
 import { Goal, GoalAction } from '@shared/types';
 import { useActivities } from '../hooks/useActivities';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 
 interface FocusDashboardViewProps {
   goals: Goal[];
@@ -13,6 +14,7 @@ const PRESET_DURATIONS = [15, 25, 45, 60, 90];
 
 export const FocusDashboardView: React.FC<FocusDashboardViewProps> = ({ goals, initialGoalId = '', onOpenCreateGoal }) => {
   const { focusState, lastCompletedSession, clearCompletedSession, startFocus, pauseFocus, resumeFocus, stopFocus, extendFocus } = useActivities();
+  const completedRef = useFocusTrap(Boolean(lastCompletedSession));
   const [selectedGoalId, setSelectedGoalId] = useState(initialGoalId);
   const [duration, setDuration] = useState(25);
   const [isEditingDuration, setIsEditingDuration] = useState(false);
@@ -87,7 +89,7 @@ export const FocusDashboardView: React.FC<FocusDashboardViewProps> = ({ goals, i
   return (
     <div style={pageStyle}>
       {lastCompletedSession && (
-        <div className="modal-overlay" role="dialog" aria-modal="true" aria-label="Focus complete">
+        <div ref={completedRef} className="modal-overlay" role="dialog" aria-modal="true" aria-label="Focus complete">
           <div className="modal-content" style={{ width: 380, textAlign: 'center', padding: '32px 24px' }}>
             <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'rgba(255, 122, 0, 0.15)', border: '1px solid rgba(255, 122, 0, 0.3)', display: 'grid', placeItems: 'center', margin: '0 auto 16px' }}>
               <CheckCircle2 size={32} style={{ color: 'var(--accent-primary, #ff7a00)' }} />

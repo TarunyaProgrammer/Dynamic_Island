@@ -1,5 +1,6 @@
 // apps/renderer/src/hooks/useDesktopOverlay.ts
-import { useEffect, useRef, useCallback } from 'react';
+import { useEffect, useCallback } from 'react';
+import { useFocusTrap } from './useFocusTrap';
 
 interface UseDesktopOverlayOptions {
   isOpen: boolean;
@@ -33,7 +34,8 @@ export function useDesktopOverlay({
   hasNestedOverlay = false,
   onBeforeClose,
 }: UseDesktopOverlayOptions) {
-  const previousActiveElement = useRef<HTMLElement | null>(null);
+  // Keeps Tab in the container and restores the focus on close
+  useFocusTrap(isOpen, { containerRef, restoreFocusRef });
 
   const handleSafeClose = useCallback(() => {
     if (isProcessing) return;
@@ -41,25 +43,12 @@ export function useDesktopOverlay({
     onClose();
   }, [isProcessing, onBeforeClose, onClose]);
 
-  // Focus management: capture previous focus & autofocus on open, restore on close
+  // Autofocus on open, slightly deferred to ensure DOM is mounted
   useEffect(() => {
-    if (isOpen) {
-      previousActiveElement.current = (restoreFocusRef?.current || document.activeElement) as HTMLElement;
-      
-      // Defer focus slightly to ensure DOM is mounted
-      const timer = setTimeout(() => {
-        if (autoFocusRef?.current) {
-          autoFocusRef.current.focus();
-        }
-      }, 30);
-
-      return () => clearTimeout(timer);
-    } else {
-      if (previousActiveElement.current && typeof previousActiveElement.current.focus === 'function') {
-        previousActiveElement.current.focus();
-      }
-    }
-  }, [isOpen, autoFocusRef, restoreFocusRef]);
+    if (!isOpen) return;
+    const timer = setTimeout(() => autoFocusRef?.current?.focus(), 30);
+    return () => clearTimeout(timer);
+  }, [isOpen, autoFocusRef]);
 
   // Escape key handler with nested overlay awareness
   useEffect(() => {

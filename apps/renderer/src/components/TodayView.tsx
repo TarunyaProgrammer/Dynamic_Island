@@ -14,6 +14,7 @@ import { ApplePermissionModal } from './ApplePermissionModal';
 import { deriveTodayActionGroups } from './today-action-groups';
 import { recentProgressEvents } from './today-activity';
 import { BeaconCompanion } from './BeaconCompanion';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 
 // ─── Props ────────────────────────────────────────────────────────────────────
 
@@ -789,8 +790,10 @@ const actionLabelStyle: React.CSSProperties = {
   letterSpacing: '0.1em', color: 'var(--text-muted)', marginBottom: '8px',
 };
 
-const StartSheet: React.FC<{ action: GoalAction; goal?: Goal; onClose: () => void; onStart: (minutes: number) => void }> = ({ action, goal, onClose, onStart }) => (
-  <div className="modal-overlay" role="dialog" aria-modal="true" aria-label="Start focus">
+const StartSheet: React.FC<{ action: GoalAction; goal?: Goal; onClose: () => void; onStart: (minutes: number) => void }> = ({ action, goal, onClose, onStart }) => {
+  const dialogRef = useFocusTrap(true);
+  return (
+  <div ref={dialogRef} className="modal-overlay" role="dialog" aria-modal="true" aria-label="Start focus">
     <div className="modal-content" style={{ width: 360 }}>
       <div style={actionLabelStyle}>Focus on</div>
       <h2 style={{ margin: '0 0 4px', fontSize: '18px' }}>{action.title}</h2>
@@ -802,7 +805,8 @@ const StartSheet: React.FC<{ action: GoalAction; goal?: Goal; onClose: () => voi
       <button className="btn-ghost" onClick={onClose} style={{ marginTop: '12px', width: '100%' }}>Not now</button>
     </div>
   </div>
-);
+  );
+};
 
 // ─── OptionsSheet ─────────────────────────────────────────────────────────────
 
@@ -813,12 +817,13 @@ const OptionsSheet: React.FC<{
   onReschedule: (date: string) => void;
   onSkip: (reason: SkipReason) => void;
 }> = ({ action, onClose, onMoveLater, onReschedule, onSkip }) => {
+  const dialogRef = useFocusTrap(true);
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
   const [date, setDate] = useState(tomorrow.toISOString().slice(0, 10));
 
   return (
-    <div className="modal-overlay" role="dialog" aria-modal="true" aria-label="Action options">
+    <div ref={dialogRef} className="modal-overlay" role="dialog" aria-modal="true" aria-label="Action options">
       <div className="modal-content" style={{ width: 400 }}>
         <h2 style={{ marginTop: 0, fontSize: '17px' }}>{action.title}</h2>
         <p style={{ color: 'var(--text-secondary)', fontSize: '13px', marginBottom: '16px' }}>What happened?</p>

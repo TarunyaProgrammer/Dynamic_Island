@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { Calendar, CheckCircle, ShieldCheck, ListTodo, X } from 'lucide-react';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 
 interface ApplePermissionModalProps {
   onAllow: () => void;
@@ -7,6 +8,8 @@ interface ApplePermissionModalProps {
 }
 
 export const ApplePermissionModal: React.FC<ApplePermissionModalProps> = ({ onAllow, onClose }) => {
+  const dialogRef = useFocusTrap(true);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -17,6 +20,7 @@ export const ApplePermissionModal: React.FC<ApplePermissionModalProps> = ({ onAl
 
   return (
     <div
+      ref={dialogRef}
       className="modal-overlay"
       role="dialog"
       aria-modal="true"

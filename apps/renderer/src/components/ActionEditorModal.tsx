@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Goal } from '@shared/types';
 import { Clock, Target, Zap } from 'lucide-react';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 
 export const ActionEditorModal: React.FC<{
   goals: Goal[];
@@ -12,6 +13,7 @@ export const ActionEditorModal: React.FC<{
   const [title, setTitle] = useState('');
   const [minutes, setMinutes] = useState('');
   const [saving, setSaving] = useState(false);
+  const dialogRef = useFocusTrap(true);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -35,6 +37,7 @@ export const ActionEditorModal: React.FC<{
 
   return (
     <div
+      ref={dialogRef}
       className="modal-overlay"
       role="dialog"
       aria-modal="true"

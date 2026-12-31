@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { QuickTimePicker } from './QuickTimePicker';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 
 export const OnboardingModal: React.FC<{
   isOpen: boolean;
@@ -11,10 +12,11 @@ export const OnboardingModal: React.FC<{
   const [saving, setSaving] = useState(false);
   const [cadence, setCadence] = useState<'daily' | 'weekly'>('weekly');
   const [reminderTime, setReminderTime] = useState('');
+  const dialogRef = useFocusTrap(isOpen);
   if (!isOpen) return null;
   const selected = commitments.map((value) => value.trim()).filter(Boolean).slice(0, 3);
   return (
-    <div className="modal-overlay" role="dialog" aria-modal="true" aria-label="Set up Beacon">
+    <div ref={dialogRef} className="modal-overlay" role="dialog" aria-modal="true" aria-label="Set up Beacon">
       <div className="modal-content" style={{ width: 520, maxWidth: 'calc(100vw - 32px)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
           <Sparkles size={19} color="var(--accent-primary)" />

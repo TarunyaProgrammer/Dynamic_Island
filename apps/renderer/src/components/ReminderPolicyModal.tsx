@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Goal, ReminderPolicy } from '@shared/types';
 import { QuickTimePicker } from './QuickTimePicker';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 
 const WEEKDAY_NAMES = [
   'Sunday',
@@ -46,10 +47,13 @@ export const ReminderPolicyModal: React.FC<{ goal: Goal | null; onClose: () => v
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
 
+  const dialogRef = useFocusTrap(Boolean(goal && policy));
+
   if (!goal || !policy) return null;
 
   return (
     <div
+      ref={dialogRef}
       className="modal-overlay"
       role="dialog"
       aria-modal="true"
