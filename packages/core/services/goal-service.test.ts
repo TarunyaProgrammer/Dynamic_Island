@@ -86,6 +86,22 @@ describe('GoalService & Domain Engine', () => {
     expect(reopened.currentValue).toBe(10);
   });
 
+  it('keeps a reopened goal active when only its name or description changes', () => {
+    const goal = service.createGoal({ name: 'Keep practising', type: 'count', targetValue: 10, currentValue: 10 });
+    service.completeGoal(goal.id);
+    service.updateGoal(goal.id, { status: 'active' });
+
+    expect(service.updateGoal(goal.id, { name: 'Practise daily' }).status).toBe('active');
+    expect(service.updateGoal(goal.id, { description: 'Past the first target' }).status).toBe('active');
+  });
+
+  it('recalculates status when the target changes', () => {
+    const goal = service.createGoal({ name: 'Read', type: 'count', targetValue: 10, currentValue: 5 });
+
+    expect(service.updateGoal(goal.id, { targetValue: 5 }).status).toBe('completed');
+    expect(service.updateGoal(goal.id, { targetValue: 20 }).status).toBe('active');
+  });
+
   it('supports undo and redo for progress changes', () => {
     const goal = service.createGoal({
       name: 'Practice Guitar',
