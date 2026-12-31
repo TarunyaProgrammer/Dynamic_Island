@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { CalendarEvent, Goal, GoalAction } from '@shared/types';
 import { useCalendar } from '../hooks/useCalendar';
+import { getMeetingLink } from '../utils/meeting-link';
 import { CalendarDays, ChevronLeft, ChevronRight, Clock3, ExternalLink, MapPin, Plus, Search, Trash2, X } from 'lucide-react';
 
 type CalendarMode = 'month' | 'week' | 'day' | 'agenda';
@@ -167,9 +168,12 @@ const TimeGrid: React.FC<{
   </div>;
 };
 
-const EventDetails: React.FC<{ event: CalendarEvent; onClose: () => void; onDelete: () => Promise<void>; onStartFocus: (goalId: string, actionId: string, minutes: number) => void }> = ({ event, onClose, onDelete, onStartFocus }) => (
-  <div className="calendar-modal-backdrop" role="presentation" onMouseDown={onClose}><div className="calendar-modal" role="dialog" aria-modal="true" onMouseDown={(click) => click.stopPropagation()}><button className="btn-icon btn-ghost calendar-modal-close" type="button" onClick={onClose}><X size={15} /></button><div className="calendar-detail-color" style={{ background: eventColor(event) }} /><h2>{event.title}</h2><p className="calendar-detail-meta">{event.isAllDay ? 'All Day' : `${timeLabel(event.start)} – ${timeLabel(event.end)}`} · {event.calendar}</p>{(event.location || event.url) && <p><MapPin size={13} /> {(event.url || event.location || '').startsWith('http') ? <a href={event.url || event.location} target="_blank" rel="noreferrer">Join meeting <ExternalLink size={11} /></a> : event.location}</p>}{event.notes && <p className="calendar-detail-notes">{event.notes}</p>}<div className="calendar-modal-actions"><button type="button" className="btn-secondary" onClick={() => void window.beacon.calendar.openSystemCalendar()}><ExternalLink size={13} /> Open in Apple Calendar</button>{event.source === 'apple' && <button type="button" className="btn-ghost" onClick={() => void onDelete()}><Trash2 size={13} /> Delete</button>}<button type="button" className="btn-primary" onClick={() => onStartFocus('', '', 25)}>Start Focus</button></div></div></div>
-);
+const EventDetails: React.FC<{ event: CalendarEvent; onClose: () => void; onDelete: () => Promise<void>; onStartFocus: (goalId: string, actionId: string, minutes: number) => void }> = ({ event, onClose, onDelete, onStartFocus }) => {
+  const meetingLink = getMeetingLink(event);
+  return (
+  <div className="calendar-modal-backdrop" role="presentation" onMouseDown={onClose}><div className="calendar-modal" role="dialog" aria-modal="true" onMouseDown={(click) => click.stopPropagation()}><button className="btn-icon btn-ghost calendar-modal-close" type="button" onClick={onClose}><X size={15} /></button><div className="calendar-detail-color" style={{ background: eventColor(event) }} /><h2>{event.title}</h2><p className="calendar-detail-meta">{event.isAllDay ? 'All Day' : `${timeLabel(event.start)} – ${timeLabel(event.end)}`} · {event.calendar}</p>{(event.location || meetingLink) && <p><MapPin size={13} /> {meetingLink ? <a href={meetingLink.url} target="_blank" rel="noreferrer">Join meeting ({meetingLink.host}) <ExternalLink size={11} /></a> : event.location}</p>}{event.notes && <p className="calendar-detail-notes">{event.notes}</p>}<div className="calendar-modal-actions"><button type="button" className="btn-secondary" onClick={() => void window.beacon.calendar.openSystemCalendar()}><ExternalLink size={13} /> Open in Apple Calendar</button>{event.source === 'apple' && <button type="button" className="btn-ghost" onClick={() => void onDelete()}><Trash2 size={13} /> Delete</button>}<button type="button" className="btn-primary" onClick={() => onStartFocus('', '', 25)}>Start Focus</button></div></div></div>
+  );
+};
 
 const CreateEventModal: React.FC<{ calendars: Array<{ id: string; name: string; color?: string; source: string }>; onClose: () => void; onCreate: (input: { calendar?: string; title: string; start: string; end: string; isAllDay?: boolean; location?: string; notes?: string }) => Promise<void> }> = ({ calendars, onClose, onCreate }) => {
   const now = new Date();

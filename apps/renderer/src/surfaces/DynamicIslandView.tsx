@@ -11,6 +11,7 @@ import { GoalProgressRing } from '../components/GoalProgressRing';
 import { BeaconCompanion } from '../components/BeaconCompanion';
 import { ConfettiCanvas } from '../components/ConfettiCanvas';
 import { soundEffects } from '../utils/audio';
+import { getMeetingLink } from '../utils/meeting-link';
 import {
   ExternalLink,
   Minus,
@@ -760,7 +761,9 @@ export const DynamicIslandView: React.FC = () => {
 
                   {calendar.todayUpcomingEvents.length > 0 ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                      {calendar.todayUpcomingEvents.slice(0, 3).map((ev) => (
+                      {calendar.todayUpcomingEvents.slice(0, 3).map((ev) => {
+                        const meetingLink = getMeetingLink({ location: ev.location });
+                        return (
                         <div
                           key={ev.id}
                           style={{
@@ -788,14 +791,15 @@ export const DynamicIslandView: React.FC = () => {
                                 {formatEventTime(ev.start)}
                               </span>
                             )}
-                            {ev.location && ev.location.startsWith('http') && (
-                              <a href={ev.location} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="island-btn-ghost" style={{ padding: '1px 4px', fontSize: '9px' }} title="Join Meeting">
+                            {meetingLink && (
+                              <a href={meetingLink.url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="island-btn-ghost" style={{ padding: '1px 4px', fontSize: '9px' }} title={`Join meeting (${meetingLink.host})`} aria-label={`Join meeting (${meetingLink.host})`}>
                                 <Video size={9} />
                               </a>
                             )}
                           </div>
                         </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   ) : (
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flex: 1, gap: '4px', paddingTop: '6px' }}>

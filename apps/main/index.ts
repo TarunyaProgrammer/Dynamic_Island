@@ -22,12 +22,13 @@ import { OperationLogRepository } from '@database/repository/operation-log-repos
 import { BeaconProtocolRouter } from './automation/BeaconProtocolRouter';
 import { createDailyServices } from './daily/DailyServices';
 import { SettingsRuntimeController } from './settings/SettingsRuntimeController';
+import { guardExternalLinks } from './security/externalLinks';
 import fs from 'fs';
 
 // Electron exposes a CommonJS bridge. Loading it through createRequire avoids
 // Electron 34's static ESM interop crash before any renderer can start.
 const electron = createRequire(import.meta.url)('electron') as typeof import('electron');
-const { app, session, powerMonitor, nativeImage, systemPreferences } = electron;
+const { app, session, powerMonitor, nativeImage, systemPreferences, shell } = electron;
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -186,6 +187,11 @@ app.on('open-url', (event, url) => {
   event.preventDefault();
   if (beaconApp) beaconApp.handleDeepLink(url);
   else pendingDeepLinks.push(url);
+});
+
+// Registered before any window exists so that every surface is covered.
+app.on('web-contents-created', (_event, contents) => {
+  guardExternalLinks(contents, (url) => shell.openExternal(url));
 });
 
 app.whenReady().then(async () => {

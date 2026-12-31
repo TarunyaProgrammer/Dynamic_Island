@@ -112,6 +112,22 @@ Beacon
 
 The codebase also includes `apps/web/`, a separate web app. Follow the existing package and app boundaries when making changes; the layout above summarizes the desktop app rather than every repository directory.
 
+## Where Beacon Is Going
+
+Beacon is growing from a goal layer into a **local utility layer for macOS**: one calm place, a shortcut away, for small jobs that normally mean opening a browser tab and uploading a file.
+
+| Area | Today | Planned |
+|---|---|---|
+| **Goals and focus** | Goals, Today plan, focus sessions, weekly review | More reliable dates, streaks, undo, and reminders |
+| **Assistant** | Chat that manages goals and focus sessions | Asks before it acts, shows what it did, can run on your Mac |
+| **Screen context** | Not available yet | Ask about a window or region you choose; copy text from images |
+| **Calendar** | Apple and Google events, Reminders import | Answers from your real schedule, daily briefing, free-time search |
+| **File tools** | Not available yet | Word to PDF, PDF to Word, PDF merge and split, image conversion |
+| **Quick utilities** | Not available yet | Calculator, units, time zones, text helpers, clipboard history |
+| **Platform** | `beacon://` links and a small CLI | A shared tool contract, Shortcuts support, later extensions |
+
+Tools stay opt-in, run on your Mac wherever possible, and never crowd the core goal loop. Read the [full roadmap](docs/ROADMAP.md) for the order of work, the rules every tool follows, and what we will not build.
+
 ## Project Goals
 
 These are the larger outcomes Beacon is working toward. They are direction, not a fixed promise or schedule; contributors can help refine them and propose better paths.

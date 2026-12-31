@@ -32,6 +32,21 @@ labels:
   - name: 'area: electron'
     color: 24292F
     description: Electron main process, preload, windows, or IPC.
+  - name: 'area: web'
+    color: BFDADC
+    description: Marketing website (apps/web).
+  - name: 'area: tooling'
+    color: D4C5F9
+    description: CI, build, and release tooling.
+  - name: 'area: ai'
+    color: 8B7BFF
+    description: Assistant, model providers, and screen context.
+  - name: 'area: tools'
+    color: F4B183
+    description: Built-in utilities such as converters and palette tools.
+  - name: roadmap
+    color: 3E4B9E
+    description: Part of the product roadmap.
   - name: 'priority: high'
     color: B60205
     description: Needs prompt maintainer attention.
