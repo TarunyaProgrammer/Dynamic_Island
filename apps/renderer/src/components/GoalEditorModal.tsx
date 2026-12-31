@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Goal, GoalDraft, GoalStatus, GoalType, GoalUpdateDraft, StreakType } from '@shared/types';
 import { X, Target, Calendar, Sparkles } from 'lucide-react';
 import { ConfirmationModal } from './ConfirmationModal';
+import { initialGoalForm, isGoalFormDirty } from './goal-editor-form';
 import { useDesktopOverlay } from '../hooks/useDesktopOverlay';
 
 interface GoalEditorModalProps {
@@ -40,106 +41,52 @@ export const GoalEditorModal: React.FC<GoalEditorModalProps> = ({
   const calendarRef = useRef<HTMLDivElement>(null);
 
   // Track initial state to detect unsaved changes
-  const initialDataRef = useRef({
-    name: '',
-    targetValue: '100',
-    currentValue: '0',
-    unit: '',
-    deadline: '',
-    trackStreak: true,
-    currentStreak: '0',
-    bestStreak: '0',
-    streakType: 'daily',
-  });
+  const initialDataRef = useRef(initialGoalForm(goal));
 
   useEffect(() => {
-    if (goal) {
-      const gName = goal.name;
-      const gArea = goal.area || 'Personal';
-      const gType = goal.type;
-      const gTarget = goal.targetValue.toString();
-      const gCurrent = goal.currentValue.toString();
-      const gUnit = goal.unit || '';
-      const gInc = (goal.defaultIncrement || 1).toString();
-      const dead = goal.deadline ? goal.deadline.split('T')[0] : '';
-      const hasStreak = goal.streakConfig ? goal.streakConfig.enabled : true;
-      const curStreak = (goal.streakConfig?.currentStreak ?? 0).toString();
-      const bStreak = (goal.streakConfig?.bestStreak ?? 0).toString();
-      const sType: StreakType = goal.streakConfig?.type || 'daily';
-
-      setName(gName);
-      setArea(gArea);
-      setType(gType);
-      setTargetValue(gTarget);
-      setCurrentValue(gCurrent);
-      setUnit(gUnit);
-      setDefaultIncrement(gInc);
-      setDeadline(dead);
-      setTrackStreak(hasStreak);
-      setCurrentStreak(curStreak);
-      setBestStreak(bStreak);
-      setStreakType(sType);
-      setStatus(goal.status);
-      if (dead) setCalendarViewDate(new Date(dead));
-
-      initialDataRef.current = {
-        name: gName,
-        targetValue: gTarget,
-        currentValue: gCurrent,
-        unit: gUnit,
-        deadline: dead,
-        trackStreak: hasStreak,
-        currentStreak: curStreak,
-        bestStreak: bStreak,
-        streakType: sType,
-      };
-    } else {
-      setName('');
-      setArea('Personal');
-      setType('numeric');
-      setTargetValue('100');
-      setCurrentValue('0');
-      setUnit('');
-      setDefaultIncrement('1');
-      setDeadline('');
-      setTrackStreak(true);
-      setCurrentStreak('0');
-      setBestStreak('0');
-      setStreakType('daily');
-      setStatus('active');
-      setCalendarViewDate(new Date());
-
-      initialDataRef.current = {
-        name: '',
-        targetValue: '100',
-        currentValue: '0',
-        unit: '',
-        deadline: '',
-        trackStreak: true,
-        currentStreak: '0',
-        bestStreak: '0',
-        streakType: 'daily',
-      };
-    }
+    const initial = initialGoalForm(goal);
+    initialDataRef.current = initial;
+    setName(initial.name);
+    setArea(initial.area);
+    setType(initial.type);
+    setTargetValue(initial.targetValue);
+    setCurrentValue(initial.currentValue);
+    setUnit(initial.unit);
+    setDefaultIncrement(initial.defaultIncrement);
+    setDeadline(initial.deadline);
+    setTrackStreak(initial.trackStreak);
+    setCurrentStreak(initial.currentStreak);
+    setBestStreak(initial.bestStreak);
+    setStreakType(initial.streakType);
+    setStatus(initial.status);
+    if (initial.deadline) setCalendarViewDate(new Date(initial.deadline));
+    else if (!goal) setCalendarViewDate(new Date());
+    setIsCalendarOpen(false);
     setShowDiscardConfirm(false);
   }, [goal, isOpen]);
 
-  const isDirty = () => {
-    return (
-      name !== initialDataRef.current.name ||
-      targetValue !== initialDataRef.current.targetValue ||
-      currentValue !== initialDataRef.current.currentValue ||
-      unit !== initialDataRef.current.unit ||
-      deadline !== initialDataRef.current.deadline ||
-      trackStreak !== initialDataRef.current.trackStreak ||
-      currentStreak !== initialDataRef.current.currentStreak ||
-      bestStreak !== initialDataRef.current.bestStreak ||
-      streakType !== initialDataRef.current.streakType
+  const isDirty = () =>
+    isGoalFormDirty(
+      {
+        name,
+        area,
+        type,
+        targetValue,
+        currentValue,
+        unit,
+        defaultIncrement,
+        deadline,
+        trackStreak,
+        currentStreak,
+        bestStreak,
+        streakType,
+        status,
+      },
+      initialDataRef.current
     );
-  };
 
   const handleAttemptClose = () => {
-    if (isDirty() && name.trim().length > 0) {
+    if (isDirty()) {
       setShowDiscardConfirm(true);
     } else {
       onClose();
@@ -152,6 +99,12 @@ export const GoalEditorModal: React.FC<GoalEditorModalProps> = ({
     containerRef: modalRef,
     autoFocusRef: nameInputRef,
     hasNestedOverlay: isCalendarOpen || showDiscardConfirm,
+  });
+
+  // The calendar popover takes Escape before the editor does
+  useDesktopOverlay({
+    isOpen: isCalendarOpen,
+    onClose: () => setIsCalendarOpen(false),
   });
 
   // Calendar popover click outside
