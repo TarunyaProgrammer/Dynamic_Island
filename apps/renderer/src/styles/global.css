@@ -183,6 +183,12 @@ input, textarea {
   transform: scale(0.97);
 }
 
+.btn-primary:disabled,
+.btn-ghost:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* Secondary Button */
 .btn-secondary {
   display: inline-flex;
