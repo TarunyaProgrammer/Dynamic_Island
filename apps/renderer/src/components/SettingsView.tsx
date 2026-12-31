@@ -985,13 +985,13 @@ export const SettingsView: React.FC = () => {
               <div className="settings-row">
                 <div className="settings-row-label">
                   <span className="settings-row-label-text">Import from JSON backup</span>
-                  <span className="settings-row-label-hint">Merges data — existing goals are not overwritten</span>
+                  <span className="settings-row-label-hint">Replaces the data in Beacon now. A safety backup is created first.</span>
                 </div>
                 <button
                   onClick={async () => {
                     const preview = await window.beacon.data.previewImport();
                     if (preview) {
-                      if (window.confirm(`Import ${preview.counts.goals ?? 0} goals from ${new Date(preview.exportedAt).toLocaleDateString()}?`)) {
+                      if (window.confirm(`Replace the data in Beacon now with ${preview.counts.goals ?? 0} goals from ${new Date(preview.exportedAt).toLocaleDateString()}? A safety backup is created first.`)) {
                         await runDataAction(() => window.beacon.data.importJson(preview.filePath), 'Import complete');
                       }
                     }
