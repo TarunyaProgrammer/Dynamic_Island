@@ -20,7 +20,7 @@ describe("Company pages", () => {
     expect(screen.getByRole("link", { name: /@tarunyakesh/i })).toHaveAttribute("href", "https://x.com/tarunyakesh");
     expect(screen.getByRole("link", { name: /Tarunya Kesharwani/i })).toHaveAttribute("href", "https://www.linkedin.com/in/tarunyakesharwani/");
     expect(screen.getByRole("link", { name: /TarunyaProgrammer/i })).toHaveAttribute("href", "https://github.com/TarunyaProgrammer");
-    expect(screen.getByAltText(/Beacon Spirit welcoming feedback and contact/i)).toHaveAttribute("src", "/assets/beacon-spirit-contact-v1.png");
+    expect(screen.getByAltText(/Beacon Spirit welcoming feedback and contact/i)).toHaveAttribute("src", "/assets/beacon-spirit-contact-v1.webp");
     expect(screen.queryByAltText(/Beacon Command Engine shown on a MacBook/i)).not.toBeInTheDocument();
   });
 

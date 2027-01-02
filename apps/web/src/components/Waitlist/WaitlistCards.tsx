@@ -28,7 +28,7 @@ export const WaitlistCards: React.FC<WaitlistCardsProps> = ({ downloadUrl }) => 
         <p>You remember something, open a dashboard, hunt for the right field, then lose the thread. Beacon reduces that detour to a glance, a command or a single click.</p>
         <div className="context-steps" aria-label="Beacon context preservation flow"><span>Glance</span><span>Update</span><span>Move on</span></div>
       </div>
-      <figure className="context-visual"><img src="/assets/context-preservation-macbook.png" alt="A MacBook on an obsidian desk with the notch subtly illuminated by Beacon" loading="lazy" /></figure>
+      <figure className="context-visual"><img src="/assets/context-preservation-macbook.webp" alt="A MacBook on an obsidian desk with the notch subtly illuminated by Beacon" width="1672" height="941" loading="lazy" /></figure>
     </section>
 
     <section id="surfaces" className="surfaces-section" aria-labelledby="surfaces-title">

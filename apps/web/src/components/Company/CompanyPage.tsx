@@ -12,7 +12,9 @@ const pageContent = {
     eyebrow: "About Beacon",
     title: "Why Beacon.",
     body: "Beacon turns the notch into a quiet focus companion, so your goals stay close without becoming another workspace to manage.",
-    image: "/assets/context-preservation-macbook.png",
+    image: "/assets/context-preservation-macbook.webp",
+    width: 1672,
+    height: 941,
     imageAlt: "A MacBook on an obsidian desk with Beacon illuminating the notch",
   },
   principles: {
@@ -20,13 +22,17 @@ const pageContent = {
     title: "Built on restraint.",
     body: "Beacon is designed to be present when you need a glance, then disappear so you can return to the work in front of you.",
     image: "/assets/macbook-spirit-mockup.jpg",
+    width: 1920,
+    height: 1080,
     imageAlt: "Beacon companion experience on a MacBook",
   },
   contact: {
     eyebrow: "Contact",
     title: "Talk to Beacon.",
     body: "Use the channel that fits your question. Your message goes directly to the person building the product.",
-    image: "/assets/beacon-spirit-contact-v1.png",
+    image: "/assets/beacon-spirit-contact-v1.webp",
+    width: 1254,
+    height: 1254,
     imageAlt: "Beacon Spirit welcoming feedback and contact",
   },
 } as const;
@@ -81,7 +87,7 @@ const ContactSpirit = () => (
   <figure className="company-spirit-figure">
     <span className="company-spirit-orbit company-spirit-orbit-one" aria-hidden="true" />
     <span className="company-spirit-orbit company-spirit-orbit-two" aria-hidden="true" />
-    <img src="/assets/beacon-spirit-contact-v1.png" alt="Beacon Spirit welcoming feedback and contact" width="1254" height="1254" fetchPriority="high" />
+    <img src="/assets/beacon-spirit-contact-v1.webp" alt="Beacon Spirit welcoming feedback and contact" width="1254" height="1254" fetchPriority="high" />
   </figure>
 );
 
@@ -107,7 +113,7 @@ export const CompanyPage: React.FC<CompanyPageProps> = ({ page }) => {
             <p>{content.body}</p>
             {page === "contact" ? <a className="company-primary-action" href={`mailto:${contactDetails.email}?subject=Beacon%20support`}>Email Beacon</a> : <a className="company-primary-action" href="/#surfaces">Explore Beacon</a>}
           </div>
-          {page === "contact" ? <ContactSpirit /> : <figure><img src={content.image} alt={content.imageAlt} width="1920" height="1080" fetchPriority="high" /></figure>}
+          {page === "contact" ? <ContactSpirit /> : <figure><img src={content.image} alt={content.imageAlt} width={content.width} height={content.height} fetchPriority="high" /></figure>}
         </section>
         {page === "about" && <AboutContent />}
         {page === "principles" && <PrinciplesContent />}
