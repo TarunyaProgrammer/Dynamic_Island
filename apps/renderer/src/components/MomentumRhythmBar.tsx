@@ -1,152 +1,39 @@
-import React, { useState } from 'react';
-import { TrendingUp } from 'lucide-react';
+import React from 'react';
+import type { SidebarActivity } from '@shared/types';
 
-export interface DayActivity {
-  dayLabel: string;
-  count: number;
-  isToday?: boolean;
-}
-
-const DEFAULT_DAYS: DayActivity[] = [
-  { dayLabel: 'M', count: 3 },
-  { dayLabel: 'T', count: 4 },
-  { dayLabel: 'W', count: 2 },
-  { dayLabel: 'T', count: 5 },
-  { dayLabel: 'F', count: 4 },
-  { dayLabel: 'S', count: 1 },
-  { dayLabel: 'S', count: 3, isToday: true },
-];
-
-export const MomentumRhythmBar: React.FC<{ days?: DayActivity[]; hideHeader?: boolean }> = ({
-  days = DEFAULT_DAYS,
-  hideHeader = false,
-}) => {
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-  const maxCount = Math.max(...days.map((d) => d.count), 5);
+export const MomentumRhythmBar: React.FC<{ days: SidebarActivity['progressDays'] }> = ({ days }) => {
+  const maxCount = Math.max(1, ...days.map((day) => day.count));
+  const weekday = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%' }}>
-      {/* Header Stat & Word Badge */}
-      {!hideHeader && (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '5px',
-              fontSize: '10px',
-              fontWeight: 700,
-              padding: '2px 8px',
-              borderRadius: '9999px',
-              backgroundColor: 'rgba(255, 255, 255, 0.06)',
-              color: 'rgba(255, 255, 255, 0.9)',
-              border: '1px solid rgba(255, 255, 255, 0.12)',
-              letterSpacing: '0.04em',
-              textTransform: 'uppercase',
-            }}
-          >
-            <TrendingUp size={11} color="rgba(255, 255, 255, 0.9)" />
-            <span>Momentum Surge</span>
+    <div role="list" aria-label="Progress events by day" style={{
+      display: 'grid',
+      gridTemplateColumns: 'repeat(7, 1fr)',
+      gap: '6px',
+      height: '56px',
+    }}>
+      {days.map((day, index) => {
+        const label = weekday.format(new Date(`${day.date}T12:00:00`));
+        const detail = `${label} ${day.date}: ${day.count} ${day.count === 1 ? 'event' : 'events'}`;
+        return (
+          <div key={day.date} role="listitem" aria-label={detail} title={detail} style={{
+            display: 'grid',
+            gridTemplateRows: '1fr auto',
+            justifyItems: 'center',
+            alignItems: 'end',
+            gap: '4px',
+          }}>
+            <span style={{
+              width: '100%',
+              maxWidth: '18px',
+              height: day.count === 0 ? '1px' : `${Math.max(8, day.count / maxCount * 100)}%`,
+              borderRadius: '4px',
+              background: index === days.length - 1 ? 'var(--text-primary)' : 'var(--text-muted)',
+            }} />
+            <span style={{ color: 'var(--text-muted)', fontSize: '10px' }}>{label}</span>
           </div>
-          <span style={{ fontSize: '11px', fontWeight: 600, color: '#ffffff' }}>
-            +14% vs last week
-          </span>
-        </div>
-      )}
-
-      {/* 7-Day Velocity Columns */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(7, 1fr)',
-          gap: '6px',
-          alignItems: 'flex-end',
-          height: '56px',
-          padding: '4px 0',
-        }}
-      >
-        {days.map((d, idx) => {
-          const heightPct = Math.max(16, (d.count / maxCount) * 100);
-          const isHovered = hoveredIndex === idx;
-
-          return (
-            <div
-              key={`${d.dayLabel}-${idx}`}
-              onMouseEnter={() => setHoveredIndex(idx)}
-              onMouseLeave={() => setHoveredIndex(null)}
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: '5px',
-                height: '100%',
-                justifyContent: 'flex-end',
-                cursor: 'pointer',
-                position: 'relative',
-              }}
-            >
-              {/* Tooltip */}
-              {isHovered && (
-                <div
-                  style={{
-                    position: 'absolute',
-                    top: '-20px',
-                    backgroundColor: 'rgba(18, 20, 26, 0.95)',
-                    border: '1px solid rgba(255, 255, 255, 0.2)',
-                    borderRadius: '4px',
-                    padding: '1px 5px',
-                    fontSize: '9px',
-                    fontWeight: 600,
-                    color: '#ffffff',
-                    whiteSpace: 'nowrap',
-                    pointerEvents: 'none',
-                    zIndex: 10,
-                  }}
-                >
-                  {d.count} actions
-                </div>
-              )}
-
-              {/* Vertical Bar */}
-              <div
-                style={{
-                  width: '100%',
-                  maxWidth: '18px',
-                  height: `${heightPct}%`,
-                  borderRadius: '4px',
-                  backgroundColor: d.isToday
-                    ? '#ffffff'
-                    : d.count > 0
-                    ? 'rgba(255, 255, 255, 0.35)'
-                    : 'var(--accent-neutral, rgba(255, 255, 255, 0.06))',
-                  boxShadow: d.isToday ? '0 0 8px rgba(255, 255, 255, 0.3)' : 'none',
-                  transition: 'all 0.15s ease',
-                  border: d.isToday
-                    ? '1px solid #ffffff'
-                    : isHovered
-                    ? '1px solid rgba(255, 255, 255, 0.4)'
-                    : '1px solid transparent',
-                }}
-              />
-
-              {/* Day Label */}
-              <span
-                style={{
-                  fontSize: '10px',
-                  fontWeight: d.isToday ? 700 : 500,
-                  color: d.isToday ? '#ffffff' : 'var(--text-muted, #585a66)',
-                }}
-              >
-                {d.dayLabel}
-              </span>
-            </div>
-          );
-        })}
-      </div>
-
-      <span style={{ fontSize: '11px', color: 'var(--text-secondary, #9496a1)', lineHeight: 1.4 }}>
-        You're in your highest momentum rhythm this month. Keep building!
-      </span>
+        );
+      })}
     </div>
   );
 };

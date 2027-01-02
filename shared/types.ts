@@ -405,6 +405,12 @@ export interface BeaconStats {
   };
 }
 
+export interface SidebarActivity {
+  focusSessions: { id: string; timestamp: string; durationMinutes: number }[];
+  focusMinutes: number;
+  progressDays: { date: string; count: number }[];
+}
+
 /* ==========================================================================
    Live Activity Layer & Priority Stacking Models
    ========================================================================== */

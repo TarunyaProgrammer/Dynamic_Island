@@ -5,7 +5,6 @@ import { Goal, GoalDraft, GoalStatus, GoalUpdateDraft } from '@shared/types';
 import { GoalCard } from '../components/GoalCard';
 import { GoalEditorModal } from '../components/GoalEditorModal';
 import { ActivityTimeline } from '../components/ActivityTimeline';
-import { GoalProgressRing } from '../components/GoalProgressRing';
 import { BeaconCompanion } from '../components/BeaconCompanion';
 import { BeaconLogo } from '../components/BeaconLogo';
 import { ConfettiCanvas } from '../components/ConfettiCanvas';
@@ -22,6 +21,7 @@ import { BeaconCompanionChatModal } from '../components/BeaconCompanionChatModal
 import { TodayView } from '../components/TodayView';
 import { ActionEditorModal } from '../components/ActionEditorModal';
 import { useToday } from '../hooks/useToday';
+import { useSidebarActivity } from '../hooks/useSidebarActivity';
 import { useSettings } from '../hooks/useSettings';
 import { OnboardingModal } from '../components/OnboardingModal';
 import { ReminderPolicyModal } from '../components/ReminderPolicyModal';
@@ -80,6 +80,12 @@ export const MainAppView: React.FC = () => {
     redo,
   } = useGoals(activeTab === 'all' ? undefined : activeTab);
   const companion = useCompanion('main');
+  const sidebarActivity = useSidebarActivity();
+  const activityMessage = sidebarActivity === null ? 'Activity unavailable.' : 'Loading activity?';
+  const focusMinutes = Math.round(sidebarActivity?.focusMinutes ?? 0);
+  const focusDuration = focusMinutes < 60 ? `${focusMinutes}m` : `${Math.floor(focusMinutes / 60)}h ${focusMinutes % 60}m`;
+  const progressDays = sidebarActivity?.progressDays ?? [];
+  const weeklyProgress = progressDays.reduce((sum, day) => sum + day.count, 0);
   const today = useToday();
   const { settings, updateSettings } = useSettings();
 
@@ -537,7 +543,9 @@ export const MainAppView: React.FC = () => {
                   {new Date().getHours() < 12 ? 'Good morning.' : new Date().getHours() < 18 ? 'Good afternoon.' : 'Good evening.'}
                 </span>
                 <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
-                  You've kept {stats?.commitmentsKept?.completed ?? 0} of {stats?.commitmentsKept?.total ?? Math.max(1, goals.length)} commitments this week.
+                  {stats?.commitmentsKept?.total
+                    ? `You've kept ${stats.commitmentsKept.completed} of ${stats.commitmentsKept.total} commitments this week.`
+                    : 'No commitments recorded this week.'}
                 </span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '11px', color: 'var(--text-muted)' }}>
@@ -559,11 +567,11 @@ export const MainAppView: React.FC = () => {
                   <MessageSquare size={11} />
                   <span>Tap spirit to talk</span>
                 </span>
-                {stats?.momentumDeltaPercent !== undefined && stats.momentumDeltaPercent !== 0 && (
+                {stats?.momentumScore !== undefined && !!stats.momentumDeltaPercent && (
                   <>
                     <span>•</span>
                     <span style={{ color: 'var(--text-secondary)', fontWeight: 500 }}>
-                      Momentum {stats.momentumScore ?? 84} {stats.momentumDeltaPercent > 0 ? `↑ +${stats.momentumDeltaPercent}%` : `↓ ${stats.momentumDeltaPercent}%`} vs last month
+                      Momentum {stats.momentumScore} {stats.momentumDeltaPercent > 0 ? `↑ +${stats.momentumDeltaPercent}%` : `↓ ${stats.momentumDeltaPercent}%`} vs last month
                     </span>
                   </>
                 )}
@@ -853,22 +861,18 @@ export const MainAppView: React.FC = () => {
               <span style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
                 Today's Focus
               </span>
-              <span style={{ fontSize: '10px', fontWeight: 700, color: '#ffffff', letterSpacing: '0.02em' }}>
-                2h 30m · 62%
-              </span>
             </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <GoalProgressRing progressFraction={0.62} size={42} strokeWidth={3.8} color="#ffffff" />
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <span style={{ fontSize: '10px', color: 'var(--text-secondary)', fontWeight: 500 }}>Deep Work Sprint</span>
-                <span style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>2h 30m</span>
-                <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>Target 4h · 3 sessions</span>
-              </div>
-            </div>
-
-            {/* Minimalist Solar Horizon Curve */}
-            <SolarHorizonGraph focusMinutesToday={150} targetMinutes={240} height={48} />
+            {!sidebarActivity ? <span>{activityMessage}</span> : sidebarActivity.focusSessions.length === 0 ? (
+              <span>No focus sessions logged today.</span>
+            ) : (
+              <>
+                <div style={{ color: 'var(--text-secondary)', fontSize: '11px' }}>
+                  <strong style={{ color: 'var(--text-primary)', fontSize: '16px' }}>{focusDuration}</strong>
+                  {' ? '}{sidebarActivity.focusSessions.length} {sidebarActivity.focusSessions.length === 1 ? 'session' : 'sessions'}
+                </div>
+                <SolarHorizonGraph sessions={sidebarActivity.focusSessions} />
+              </>
+            )}
           </div>
 
           {/* Card 2: Weekly Rhythm (Momentum) */}
@@ -891,12 +895,13 @@ export const MainAppView: React.FC = () => {
               <span style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
                 Weekly Rhythm
               </span>
-              <span style={{ fontSize: '10px', fontWeight: 700, color: '#ffffff', letterSpacing: '0.02em' }}>
-                +14% Pace
-              </span>
+              {weeklyProgress > 0 && (
+                <span style={{ color: 'var(--text-secondary)', fontSize: '10px' }}>{weeklyProgress} logged</span>
+              )}
             </div>
-
-            <MomentumRhythmBar hideHeader={true} />
+            {!sidebarActivity ? <span>{activityMessage}</span> : weeklyProgress === 0 ? (
+              <span>No progress logged in the last seven days.</span>
+            ) : <MomentumRhythmBar days={progressDays} />}
           </div>
 
           {/* Card 3: Recent Activity Stream */}

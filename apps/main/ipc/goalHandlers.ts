@@ -19,6 +19,7 @@ import { FocusSessionRepository } from '@database/repository/focus-session-repos
 import { ReminderPolicyService } from '@core/services/reminder-policy-service';
 import { ReminderPolicyRepository } from '@database/repository/reminder-policy-repository';
 import { WeeklyReviewService } from '@core/services/weekly-review-service';
+import { getSidebarActivity } from '@core/services/sidebar-activity';
 import { DataTrustService } from '../data/DataTrustService';
 import { AppleCalendarService } from '../integrations/apple/AppleCalendarService';
 import path from 'path';
@@ -45,6 +46,7 @@ export function registerIpcHandlers(
   if (!dailyServices) throw new Error('Daily services must be initialized before IPC handlers.');
   const { actionRepository, actionService, todayService } = dailyServices;
   const focusSessions = new FocusSessionRepository(database);
+  const goalRepository = new SQLiteGoalRepository(database);
   const reminderPolicyService = new ReminderPolicyService(new ReminderPolicyRepository(database), { record: (operation) => dailyServices.operationLog.append(operation) });
   const dataTrust = new DataTrustService(database, path.join(app.getPath('userData'), 'backups'));
   const appleCalendar = new AppleCalendarService();
@@ -173,7 +175,7 @@ export function registerIpcHandlers(
     if (!goalService.getGoal(policy.goalId)) throw new Error('Goal not found');
     return reminderPolicyService.save(policy);
   });
-  ipcMain.handle(IPC_CHANNELS.WEEKLY_REVIEW_GET, () => new WeeklyReviewService(new SQLiteGoalRepository(database), (since) => focusSessions.totalMinutesSince(since)).getReview());
+  ipcMain.handle(IPC_CHANNELS.WEEKLY_REVIEW_GET, () => new WeeklyReviewService(goalRepository, (since) => focusSessions.totalMinutesSince(since)).getReview());
   ipcMain.handle(IPC_CHANNELS.DATA_CREATE_BACKUP, () => dataTrust.createBackup());
   ipcMain.handle(IPC_CHANNELS.DATA_EXPORT_JSON, async () => {
     const result = await dialog.showSaveDialog({ title: 'Export Beacon data', defaultPath: 'beacon-export.json', filters: [{ name: 'Beacon export', extensions: ['json'] }] });
@@ -383,5 +385,10 @@ export function registerIpcHandlers(
   ipcMain.handle(IPC_CHANNELS.FOCUS_GET_STATE, () => {
     return focusManager.getState();
   });
+
+  ipcMain.handle(IPC_CHANNELS.FOCUS_SIDEBAR_ACTIVITY, () => getSidebarActivity(
+    (start, end) => focusSessions.sessionsBetween(start, end),
+    (start, end) => goalRepository.countProgressEventsBetween(start, end),
+  ));
 
 }
