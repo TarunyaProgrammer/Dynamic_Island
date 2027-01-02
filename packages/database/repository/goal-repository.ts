@@ -336,11 +336,18 @@ export class SQLiteGoalRepository implements IGoalRepository {
       completedGoals,
       overallProgressFraction: totalFraction,
       todayIncrementsCount,
-      consistencyPercentage,
-      momentumScore,
+      consistencyPercentage: recentCheckIns.length ? consistencyPercentage : undefined,
+      momentumScore: recentCheckIns.length ? momentumScore : undefined,
       momentumDeltaPercent,
       commitmentsKept,
     };
+  }
+
+  countProgressEventsBetween(start: string, end: string): number {
+    const row = this.db.prepare(`
+      SELECT COUNT(*) AS count FROM progress_events WHERE timestamp >= ? AND timestamp < ?
+    `).get(start, end) as { count: number };
+    return row.count;
   }
 
   // ─── Row Mapping ─────────────────────────────────────────────────────────

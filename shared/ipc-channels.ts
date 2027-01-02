@@ -93,6 +93,7 @@ export const IPC_CHANNELS = {
   FOCUS_STOP: 'beacon:focus:stop',
   FOCUS_EXTEND: 'beacon:focus:extend',
   FOCUS_GET_STATE: 'beacon:focus:get-state',
+  FOCUS_SIDEBAR_ACTIVITY: 'beacon:focus:sidebar-activity',
 
   // Companion Presence
   COMPANION_EMIT: 'beacon:companion:emit',

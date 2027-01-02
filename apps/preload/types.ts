@@ -95,6 +95,7 @@ export interface BeaconApi {
     stop: (commitProgress?: boolean) => Promise<import('@shared/types').FocusSessionState>;
     extend: (minutes?: number) => Promise<import('@shared/types').FocusSessionState>;
     getState: () => Promise<import('@shared/types').FocusSessionState>;
+    getSidebarActivity: () => Promise<import('@shared/types').SidebarActivity>;
   };
 
   // Companion Presence

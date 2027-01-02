@@ -99,6 +99,7 @@ const api: BeaconApi = {
     stop: (commitProgress?: boolean) => ipcRenderer.invoke(IPC_CHANNELS.FOCUS_STOP, commitProgress),
     extend: (minutes?: number) => ipcRenderer.invoke(IPC_CHANNELS.FOCUS_EXTEND, minutes),
     getState: () => ipcRenderer.invoke(IPC_CHANNELS.FOCUS_GET_STATE),
+    getSidebarActivity: () => ipcRenderer.invoke(IPC_CHANNELS.FOCUS_SIDEBAR_ACTIVITY),
   },
 
   companion: {

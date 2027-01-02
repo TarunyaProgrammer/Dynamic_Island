@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import Database from 'better-sqlite3';
-import { FocusCompletedEvent } from '@shared/types';
+import { FocusCompletedEvent, SidebarActivity } from '@shared/types';
 
 export interface FocusSessionRecord extends FocusCompletedEvent { id: string; }
 
@@ -12,4 +12,12 @@ export class FocusSessionRepository {
     return session;
   }
   totalMinutesSince(date: string): number { return (this.db.prepare('SELECT COALESCE(SUM(duration_minutes), 0) AS total FROM focus_sessions WHERE completed_at >= ?').get(date) as { total: number }).total; }
+
+  sessionsBetween(start: string, end: string): SidebarActivity['focusSessions'] {
+    return this.db.prepare(`
+      SELECT id, completed_at AS timestamp, duration_minutes AS durationMinutes
+      FROM focus_sessions WHERE completed_at >= ? AND completed_at < ?
+      ORDER BY completed_at, id
+    `).all(start, end) as SidebarActivity['focusSessions'];
+  }
 }
