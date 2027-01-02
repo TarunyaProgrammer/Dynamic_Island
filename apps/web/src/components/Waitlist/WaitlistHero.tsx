@@ -14,6 +14,8 @@ export const WaitlistHero: React.FC<WaitlistHeroProps> = ({ downloadUrl, reposit
           src="/assets/beacon-cinematic-bg.jpg"
           alt="MacBook Pro with Beacon Native Dynamic Island"
           className="hero-cinematic-bg-img"
+          width="1376"
+          height="768"
         />
         <div className="hero-cinematic-vignette"></div>
       </div>

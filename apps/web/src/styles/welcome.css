@@ -31,7 +31,7 @@
 .welcome-nav-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink) !important; letter-spacing: .14em; }
 .welcome-nav-brand img { width: 32px; height: 32px; border-radius: 8px; }
 
-.welcome-hero { position: relative; isolation: isolate; display: grid; justify-items: center; align-content: center; min-height: min(820px, calc(100dvh - 104px)); margin-top: 14px; padding: clamp(64px, 7vw, 104px) clamp(28px, 6vw, 86px); overflow: hidden; text-align: center; background: url("/assets/beacon-welcome-workspace-v2.png") center / cover no-repeat; }
+.welcome-hero { position: relative; isolation: isolate; display: grid; justify-items: center; align-content: center; min-height: min(820px, calc(100dvh - 104px)); margin-top: 14px; padding: clamp(64px, 7vw, 104px) clamp(28px, 6vw, 86px); overflow: hidden; text-align: center; background: url("/assets/beacon-welcome-workspace-v2.webp") center / cover no-repeat; }
 .welcome-hero::before { position: absolute; z-index: -1; inset: 0; content: ""; background: linear-gradient(180deg, rgba(7, 8, 11, .74), rgba(7, 8, 11, .91) 68%, var(--void)), linear-gradient(90deg, rgba(7, 8, 11, .48), rgba(7, 8, 11, .06) 50%, rgba(7, 8, 11, .48)); }
 .welcome-hero::after { position: absolute; z-index: -1; inset: 0; content: ""; background: radial-gradient(ellipse at 50% 18%, rgba(255, 122, 0, .1), transparent 42%); pointer-events: none; }
 .welcome-hero-copy { position: relative; max-width: 760px; }

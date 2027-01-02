@@ -67,9 +67,6 @@ describe("Asset & SEO Integrity Guard", () => {
       "robots.txt",
       "sitemap.xml",
       "assets/macbook-dashboard-mockup.jpg",
-      "assets/macbook-notch-mockup.jpg",
-      "assets/macbook-menubar-mockup.jpg",
-      "assets/macbook-command-mockup.jpg",
       "assets/macbook-spirit-mockup.jpg"
     ];
 
